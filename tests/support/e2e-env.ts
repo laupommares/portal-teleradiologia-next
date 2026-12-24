@@ -1,0 +1,18 @@
+export const e2eEnv = {
+  APP_URL: "http://localhost:3200",
+  APP_TIMEZONE: "America/Argentina/Buenos_Aires",
+  DATABASE_URL: "mysql://root:solo-local@127.0.0.1:3307/portal_e2e",
+  REDIS_URL: "redis://127.0.0.1:6380/2",
+  S3_ENDPOINT: "http://127.0.0.1:9100",
+  S3_BUCKET: "portal-e2e",
+  S3_ACCESS_KEY: "portal",
+  S3_SECRET_KEY: "solo-local",
+  ORTHANC_URL: "http://127.0.0.1:8043",
+  ORTHANC_USER: "portal",
+  ORTHANC_PASSWORD: "solo-local",
+  MAIL_DRIVER: "smtp",
+  MAIL_FROM_ADDRESS: "portal@example.test",
+  MAIL_FROM_NAME: "Portal",
+  SMTP_URL: "smtp://127.0.0.1:1026",
+  OPERATOR_EMAILS: "admin@sur.test",
+};

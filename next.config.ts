@@ -17,6 +17,9 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Solo la imagen de Docker usa la salida autónoma; `next start` no la admite.
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
+  outputFileTracingIncludes: { "/study/*/report/pdf": ["./node_modules/pdfmake/fonts/Roboto/*", "./node_modules/pdfmake/package.json"] },
   serverExternalPackages: ["pdfmake", "exceljs", "bullmq", "mysql2", "archiver", "dicom-parser"],
   turbopack: {
     rules: {

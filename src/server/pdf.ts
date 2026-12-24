@@ -22,7 +22,8 @@ function setup() {
       bolditalics: join(fonts, "Roboto-MediumItalic.ttf"),
     },
   });
-  // El contenido no carga nada de afuera.
+  // El contenido no carga nada de afuera ni lee archivos, salvo las tipografías.
+  pdfmake.setLocalAccessPolicy((path) => path.startsWith(fonts));
   pdfmake.setUrlAccessPolicy(() => false);
   ready = true;
 }

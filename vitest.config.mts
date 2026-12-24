@@ -25,7 +25,7 @@ export default defineConfig({
   test: {
     projects: [
       { ...shared, test: { name: "unit", include: ["tests/unit/**/*.test.ts"], env } },
-      { ...shared, test: { name: "integration", include: ["tests/integration/**/*.test.ts"], env, globalSetup: "tests/support/setup.ts", testTimeout: 30_000, hookTimeout: 30_000, maxWorkers: 4 } },
+      { ...shared, test: { name: "integration", include: ["tests/integration/**/*.test.ts"], env, sequence: { groupOrder: 1 }, globalSetup: "tests/support/setup.ts", testTimeout: 30_000, hookTimeout: 30_000, maxWorkers: 4 } },
     ],
   },
 });

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:worker": "esbuild src/server/worker.ts src/server/db/migrate.ts src/server/commands/index.ts --bundle --platform=node --target=node24 --outdir=dist --out-extension:.js=.cjs --outbase=src/server --log-level=warning",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -13,7 +14,9 @@
     "db:migrate": "tsx --env-file-if-exists=.env src/server/db/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env src/server/db/seed.ts",
     "worker": "tsx --env-file-if-exists=.env src/server/worker.ts",
-    "app": "tsx --env-file-if-exists=.env src/server/commands/index.ts"
+    "app": "tsx --env-file-if-exists=.env src/server/commands/index.ts",
+    "test": "vitest run",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
