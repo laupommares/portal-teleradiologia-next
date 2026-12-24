@@ -8,6 +8,20 @@
       "when": 1798100946295,
       "tag": "0000_inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1798101411441,
+      "tag": "0001_batch_uids",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1798101412550,
+      "tag": "0002_batch_study_uids",
+      "breakpoints": true
     }
   ]
 }

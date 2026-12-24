@@ -20,3 +20,26 @@
 | Mail | SendGrid | SMTP (Mailpit en desarrollo) o SendGrid |
 | PDF / Excel | dompdf / PhpSpreadsheet | pdfmake / ExcelJS |
 | Tests | PHPUnit | Vitest (unidad e integración) y Playwright |
+
+## Próxima etapa: todo el backend
+
+Pedido: que el portal funcione igual que la referencia, sin cambiar el diseño de las vistas (aprobadas).
+
+1. **Base de datos** — modelo, migraciones, índices y datos ficticios.
+2. **Acceso** — login, recuperación de clave, roles, permisos, aislamiento por empresa y auditoría.
+3. **Usuarios, clínicas y configuración** — médicos, perfil, alta de empresas.
+4. **Estudios** — carga, estados, filtros, adjuntos y asignación.
+5. **Informes** — plantillas, borrador, finalización y PDF. La referencia no tiene firma ni versiones.
+6. **DICOM y visor** — ingesta, Orthanc, proxy de Weasis y ZIP.
+7. **Procesos** — mails, notificaciones, colas y tareas programadas. La referencia no tiene facturación ni métricas propias; Horizon equivale a `/queues`.
+
+Para cada función: leer el código original, conectarla a la vista existente, validar datos y permisos en el servidor,
+probarla (también con otro rol y con otra empresa), correr lint, tipos, tests y build, actualizar `paridad.md` y hacer commit.
+Si falla tras 3 intentos, se documenta y se sigue.
+
+Límites: no modificar la referencia, nada de producción ni servicios externos reales, solo pacientes ficticios y secretos en
+variables de entorno. Consultar solo para desplegar, gastar dinero, usar una cuenta externa o borrar algo fuera de esta carpeta.
+
+Al terminar: buscar botones sin función, datos simulados y pendientes en el código; probar en el navegador el flujo completo
+con cada rol, desde la carga hasta la descarga del informe finalizado; informar qué funciona, qué se probó, qué falta,
+qué integraciones siguen simuladas, cómo levantarlo y los usuarios de prueba.

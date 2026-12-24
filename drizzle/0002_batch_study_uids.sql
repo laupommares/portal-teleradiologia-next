@@ -1,0 +1,1 @@
+ALTER TABLE `clinic_batch_study_file` ADD `study_uids` json DEFAULT (json_array()) NOT NULL;

@@ -1,6 +1,6 @@
 import type { Readable } from "node:stream";
 
-import { CopyObjectCommand, CreateBucketCommand, DeleteObjectCommand, DeleteObjectsCommand, GetObjectCommand, HeadBucketCommand, HeadObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
+import { CopyObjectCommand, CreateBucketCommand, DeleteObjectCommand, DeleteObjectsCommand, GetObjectCommand, HeadBucketCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 
 import { env } from "./env";
@@ -47,14 +47,28 @@ export async function getStream(key: string): Promise<{ body: Readable; size: nu
   return { body: object.Body as Readable, size: object.ContentLength ?? 0 };
 }
 
-export async function exists(key: string): Promise<boolean> {
-  try {
-    await s3().send(new HeadObjectCommand({ Bucket: Bucket(), Key: key }));
-    return true;
-  } catch (error) {
-    if ((error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404) return false;
-    throw error;
-  }
+/** Primeros bytes del archivo, para leer etiquetas sin descargarlo entero. */
+export async function getHead(key: string, bytes: number): Promise<Buffer> {
+  const object = await s3().send(new GetObjectCommand({ Bucket: Bucket(), Key: key, Range: `bytes=0-${bytes - 1}` }));
+  return Buffer.from(await object.Body!.transformToByteArray());
+}
+
+/** Carpetas de subida con la fecha de su archivo más reciente. */
+export async function uploadFolders(): Promise<{ prefix: string; clinicId: number; uuid: string; latest: Date }[]> {
+  const folders = new Map<string, { prefix: string; clinicId: number; uuid: string; latest: Date }>();
+  let token: string | undefined;
+  do {
+    const page = await s3().send(new ListObjectsV2Command({ Bucket: Bucket(), Prefix: "uploads/", ContinuationToken: token }));
+    for (const item of page.Contents ?? []) {
+      const match = /^(uploads\/clinic_(\d+)\/batch_([0-9a-f-]{36})\/)/.exec(item.Key!);
+      if (!match) continue;
+      const latest = item.LastModified ?? new Date();
+      const known = folders.get(match[1]!);
+      if (!known || known.latest < latest) folders.set(match[1]!, { prefix: match[1]!, clinicId: Number(match[2]), uuid: match[3]!, latest });
+    }
+    token = page.NextContinuationToken;
+  } while (token);
+  return [...folders.values()];
 }
 
 /** Rutas en orden alfabético. `limit` evita recorrer todo cuando alcanza con saber si hay algo. */

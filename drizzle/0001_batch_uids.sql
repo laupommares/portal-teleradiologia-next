@@ -1,0 +1,1 @@
+ALTER TABLE `clinic_batch_study_file` DROP COLUMN `orthanc_uids`;

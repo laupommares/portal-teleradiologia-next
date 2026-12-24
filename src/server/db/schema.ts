@@ -240,9 +240,9 @@ export const batchFiles = mysqlTable(
     status: mysqlEnum("status", ["pending", "fail", "complete"]).notNull().default("pending"),
     alreadyRegistered: boolean("already_registered").notNull().default(false),
     errorMessage: text("errors_message"),
-    // Rutas de origen y respuesta del PACS: quedan acá para no llevar datos de pacientes a la cola.
+    // Rutas de origen e identificadores DICOM: quedan acá para no llevar datos de pacientes a la cola.
     sourcePaths: json("source_paths").$type<string[]>().notNull().default(sql`(json_array())`),
-    orthancUids: json("orthanc_uids").$type<string[]>().notNull().default(sql`(json_array())`),
+    studyUids: json("study_uids").$type<string[]>().notNull().default(sql`(json_array())`),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
