@@ -37,8 +37,14 @@ const QUESTIONS = { email: "Correo electrónico", firstName: "Nombre", lastName:
 export async function run() {
   const { values } = parseArgs({ options: Object.fromEntries(Object.keys(QUESTIONS).map((key) => [key, { type: "string" as const }])) });
   const terminal = createInterface({ input: process.stdin, output: process.stdout });
+  // Por líneas, para que también funcione con la entrada redirigida.
+  const lines = terminal[Symbol.asyncIterator]();
   const answers: Record<string, string> = {};
-  for (const [key, label] of Object.entries(QUESTIONS)) answers[key] = (values[key] as string | undefined) ?? (await terminal.question(`${label}: `));
+  for (const [key, label] of Object.entries(QUESTIONS)) {
+    const given = values[key] as string | undefined;
+    if (given === undefined) process.stdout.write(`${label}: `);
+    answers[key] = given ?? (await lines.next()).value ?? "";
+  }
   terminal.close();
   try {
     await createAdmin(answers as z.input<typeof adminSchema>);

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
-import { buffer, text } from "node:stream/consumers";
+import { text } from "node:stream/consumers";
 
 import { and, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
@@ -8,6 +8,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { GET as proxy } from "@/app/visor/dicom-web/[...path]/route";
 import { batches, batchFiles, db, notifications, orthancStudies, studies as table, studyDeletions } from "@/server/db";
 import { cleanup } from "@/server/jobs/cleanup";
+import { fileResponse } from "@/server/http";
 import { deleteStudy, deleteStudyFailed } from "@/server/jobs/delete-study";
 import { finishBatch, ingestBatch, ingestFailed, storePatient, storePatientFailed } from "@/server/jobs/upload";
 import * as orthanc from "@/server/orthanc";
@@ -178,7 +179,7 @@ describe("eliminación, ZIP y visor", () => {
     const zip = await downloads.openStudyZip(admin, id);
     if ("error" in zip) throw new Error(zip.error);
     expect(zip.name).toBe("estudio_ficticia-angela.zip");
-    const data = await buffer(zip.body);
+    const data = Buffer.from(await fileResponse(zip.body, "application/zip", "attachment").arrayBuffer());
     expect(data.subarray(0, 2).toString()).toBe("PK");
     expect(data.toString("latin1").split("Carpeta/Paciente/dos.dcm").length).toBe(3);
 

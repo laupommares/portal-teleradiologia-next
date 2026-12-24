@@ -66,7 +66,9 @@ test("de la carga del estudio a la descarga del informe finalizado", async ({ br
   const pdf = await admin.request.get(`/study/${id}/report/pdf`);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
-  expect((await admin.request.get(`/study/${id}/dicom/download`)).headers()["content-type"]).toBe("application/zip");
+  const zip = await (await admin.request.get(`/study/${id}/dicom/download`)).body();
+  expect(zip.subarray(0, 2).toString()).toBe("PK");
+  for (const name of ["Paciente/IM1.dcm", "Paciente/IM2.dcm"]) expect(zip.toString("latin1")).toContain(name);
 
   // Planilla.
   const [download] = await Promise.all([admin.waitForEvent("download"), admin.getByRole("button", { name: "Exportar a Excel" }).click()]);

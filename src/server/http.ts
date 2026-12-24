@@ -31,7 +31,7 @@ export function fileResponse(body: Readable | Buffer, type: string, disposition:
     "x-accel-buffering": "no",
   });
   if (size) headers.set("content-length", String(size));
-  return new Response(body instanceof Readable ? toWeb(body) : new Uint8Array(body), { headers });
+  return new Response(Buffer.isBuffer(body) ? new Uint8Array(body) : toWeb(body), { headers });
 }
 
 export const toWeb = (stream: Readable) => Readable.toWeb(stream) as unknown as ReadableStream;

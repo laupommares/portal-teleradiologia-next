@@ -21,7 +21,7 @@
 | PDF / Excel | dompdf / PhpSpreadsheet | pdfmake / ExcelJS |
 | Tests | PHPUnit | Vitest (unidad e integración) y Playwright |
 
-## Próxima etapa: todo el backend
+## Todo el backend (completado)
 
 Pedido: que el portal funcione igual que la referencia, sin cambiar el diseño de las vistas (aprobadas).
 

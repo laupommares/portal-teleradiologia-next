@@ -34,4 +34,4 @@ y `docs/decisiones.md` las diferencias deliberadas.
 
 ## Comandos
 
-`npm run dev` · `npm run worker` · `npm test` · `npm run e2e` · `npm run lint` · `npm run typecheck` · `npm run build`
+`npm run infra` · `npm run dev` · `npm run worker` · `npm test` · `npm run e2e` · `npm run lint` · `npm run typecheck` · `npm run build`

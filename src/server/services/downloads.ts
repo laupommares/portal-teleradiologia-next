@@ -1,4 +1,4 @@
-import type { Readable } from "node:stream";
+import { PassThrough, pipeline, type Readable } from "node:stream";
 
 import { ZipArchive } from "archiver";
 
@@ -24,16 +24,18 @@ export async function openStudyZip(actor: Actor, studyId: number): Promise<{ nam
   await audit(db(), actor, { action: "study.download", entity: "study", entityId: studyId });
 
   const archive = new ZipArchive({ zlib: { level: 1 } });
+  // archiver trae su propia clase de stream: se entrega uno de Node. Si se corta la descarga, también se corta el armado.
+  const body = pipeline(archive as unknown as Readable, new PassThrough(), () => undefined);
   void (async () => {
     for (const key of keys) {
       if (archive.destroyed) return;
-      const { body } = await storage.getStream(key);
+      const { body: file } = await storage.getStream(key);
       const added = new Promise<void>((resolve, reject) => {
         archive.once("entry", () => resolve());
         archive.once("close", () => resolve());
-        body.once("error", reject);
+        file.once("error", reject);
       });
-      archive.append(body, { name: key.slice(prefix.length) });
+      archive.append(file, { name: key.slice(prefix.length) });
       await added;
     }
     await archive.finalize();
@@ -41,5 +43,5 @@ export async function openStudyZip(actor: Actor, studyId: number): Promise<{ nam
     log.error("study.zip", error, { studyId });
     archive.destroy(error as Error);
   });
-  return { name: `estudio_${slug(formatPatientName(study.patientName))}.zip`, body: archive as unknown as Readable };
+  return { name: `estudio_${slug(formatPatientName(study.patientName))}.zip`, body };
 }

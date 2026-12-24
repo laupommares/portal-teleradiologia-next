@@ -1,0 +1,122 @@
+# Producción: docker compose -f docker/compose.prod.yml --env-file docker/.env.prod up -d --build
+# Solo se publica la web, en 127.0.0.1: delante va un proxy con HTTPS. Orthanc, base, colas y archivos quedan en la red interna.
+name: portal-next
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+  image: portal-next:latest
+  restart: unless-stopped
+  networks: [interna, salida]
+  environment: &entorno
+    APP_URL: ${APP_URL:?}
+    APP_TIMEZONE: ${APP_TIMEZONE:-America/Argentina/Buenos_Aires}
+    BRAND_NAME: ${BRAND_NAME:-Portal de Imágenes}
+    BRAND_ACCENT: ${BRAND_ACCENT:-}
+    BRAND_ACCENT_HOVER: ${BRAND_ACCENT_HOVER:-}
+    DATABASE_URL: mysql://portal:${DB_PASSWORD:?}@mysql:3306/portal
+    REDIS_URL: redis://redis:6379/0
+    S3_ENDPOINT: http://minio:9000
+    S3_BUCKET: ${S3_BUCKET:-study-uploads}
+    S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+    S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+    ORTHANC_URL: http://orthanc:8042
+    ORTHANC_USER: portal
+    ORTHANC_PASSWORD: ${ORTHANC_PASSWORD:?}
+    MAIL_DRIVER: ${MAIL_DRIVER:?}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?}
+    MAIL_FROM_NAME: ${MAIL_FROM_NAME:-}
+    SMTP_URL: ${SMTP_URL:-}
+    SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+    OPERATOR_EMAILS: ${OPERATOR_EMAILS:-}
+    TRUST_PROXY: ${TRUST_PROXY:-true}
+
+services:
+  migrate:
+    <<: *app
+    command: [node, dist/db/migrate.cjs]
+    restart: "no"
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  web:
+    <<: *app
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, wget, -qO-, "http://127.0.0.1:3000/up"]
+      interval: 10s
+      retries: 10
+
+  worker:
+    <<: *app
+    command: [node, dist/worker.cjs]
+    stop_grace_period: 2m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      minio: { condition: service_started }
+      orthanc: { condition: service_started }
+
+  mysql:
+    image: mysql:8
+    restart: unless-stopped
+    networks: [interna]
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+      MYSQL_DATABASE: portal
+      MYSQL_USER: portal
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+    volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: [CMD-SHELL, 'mysql -h 127.0.0.1 -uportal -p"$$MYSQL_PASSWORD" -e "select 1" portal']
+      interval: 5s
+      retries: 40
+
+  redis:
+    image: redis:alpine
+    restart: unless-stopped
+    networks: [interna]
+    command: redis-server --maxmemory-policy noeviction --appendonly yes
+    volumes: [redis:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    networks: [interna]
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?}
+    volumes: [minio:/data]
+
+  orthanc:
+    image: orthancteam/orthanc:24.12.0
+    restart: unless-stopped
+    networks: [interna]
+    environment:
+      VERBOSE_ENABLED: "false"
+      DICOM_WEB_PLUGIN_ENABLED: "true"
+      ORTHANC__REGISTERED_USERS: '{"portal":"${ORTHANC_PASSWORD:?}"}'
+      ORTHANC__DICOM_WEB__ROOT: /visor/dicom-web/
+      ORTHANC__OVERWRITE_INSTANCES: "false"
+    volumes: [orthanc:/var/lib/orthanc/db]
+
+networks:
+  interna:
+    internal: true
+  salida:
+
+volumes:
+  mysql:
+  redis:
+  minio:
+  orthanc:
