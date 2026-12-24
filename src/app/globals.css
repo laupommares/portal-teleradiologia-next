@@ -1,26 +1,219 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-background);
 }
+
+[x-cloak] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: none;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.modal-focus:focus-visible,
+.modal-focus :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.focus-on-dark:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.modal-panel:focus-visible {
+  outline: none;
+}
+
+@theme {
+  --color-gray: #E5E7EB;
+  --color-gray-hover: #D1D5DB;
+  --color-gray-soft: #E5E7EB;
+
+  --color-error: #C53030;
+  --color-error-hover: #7B1E1E;
+  --color-error-soft: rgba(154, 44, 44, 0.15);
+
+  --color-status-pink: #E85B6D;
+  --color-status-pink-hover: #D94458;
+
+  --color-warning: #E0A738;
+  --color-warning-hover: #D79730;
+  --color-warning-soft: rgba(224, 167, 56, 0.15);
+
+  --color-success: #439E64;
+  --color-success-hover: #367E50;
+  --color-success-soft: rgba(67, 158, 100, 0.15);
+
+  --color-accent: #04798B;
+  --color-hover: #035C6D;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 15%, transparent);
+
+  --color-background: #F4F8FA;
+  --color-primary: #333333;
+  --color-secondary: #6D6D6D;
+  --color-white: #FFFFFF;
+
+  --font-poppins: "Poppins", sans-serif;
+  --font-sans: "Inter", sans-serif;
+
+  --spacing-control-sm: 2rem;
+  --spacing-control: 2.5rem;
+  --spacing-control-lg: 2.75rem;
+
+  --radius-control-sm: 0.375rem;
+  --radius-control: 0.5rem;
+}
+
+.scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gray-hover) transparent;
+}
+
+.scroll-area::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.scroll-area::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+.scroll-area::-webkit-scrollbar-track:vertical {
+  border-left: 1px solid var(--color-gray);
+}
+
+.scroll-area::-webkit-scrollbar-track:horizontal {
+  border-top: 1px solid var(--color-gray);
+}
+
+.scroll-area::-webkit-scrollbar-thumb {
+  background-color: var(--color-gray-hover);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 9999px;
+}
+
+.scroll-area::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-secondary);
+}
+
+.tooltip {
+    @apply absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-[99] whitespace-nowrap;
+}
+.tooltip-sidebar {
+    @apply absolute left-16 top-3  px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 whitespace-nowrap;
+}
+
+.custom-radio {
+  @apply appearance-none w-4 h-4 border border-accent rounded-full relative bg-white cursor-pointer;
+}
+
+.custom-radio:checked {
+  @apply bg-accent border-transparent;
+}
+
+.custom-radio:checked::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 8px;
+  height: 8px;
+  background-color: white;
+  border-radius: 9999px;
+}
+
+.custom-radio:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+
+.custom-checkbox {
+  @apply appearance-none w-4 h-4 border border-gray rounded-sm relative bg-white cursor-pointer;
+}
+
+.custom-checkbox:checked {
+  @apply bg-accent border-transparent;
+}
+
+.custom-checkbox:indeterminate {
+  @apply bg-accent border-transparent;
+}
+
+.custom-checkbox:indeterminate::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 3px;
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: white;
+}
+
+.custom-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 5px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.custom-checkbox:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+
+.material-icons {
+  user-select: none;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(1.5rem); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+.toast-enter { animation: toast-in 200ms ease-out; }
+.fade-enter { animation: fade-in 150ms ease-out; }
+
+.login-panel {
+  background-color: var(--color-hover);
+  background-image: radial-gradient(rgb(255 255 255 / 0.12) 1.6px, transparent 1.6px);
+  background-size: 28px 28px;
+}
+
+trix-editor {
+  overflow-y: auto;
+}
+
+trix-editor ul { list-style: disc; padding-left: 1.5rem; }
+trix-editor ol { list-style: decimal; padding-left: 1.5rem; }
+trix-editor a { color: var(--color-accent); text-decoration: underline; }
+trix-editor h1 { font-size: 1.25rem; font-weight: 600; }
+
+trix-editor:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+trix-toolbar .trix-button-group--file-tools { display: none; }
