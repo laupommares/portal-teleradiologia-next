@@ -1,0 +1,52 @@
+# Entorno de desarrollo y pruebas: docker compose -f docker/compose.dev.yml up -d --wait
+name: portal-next-dev
+
+services:
+  mysql:
+    image: mysql:8
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: solo-local
+      MYSQL_DATABASE: portal
+    ports: ["127.0.0.1:3307:3306"]
+    volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: [CMD-SHELL, "mysql -h 127.0.0.1 -uroot -psolo-local -e 'select 1' portal"]
+      interval: 3s
+      retries: 40
+
+  redis:
+    image: redis:alpine
+    command: redis-server --maxmemory-policy noeviction --appendonly yes
+    ports: ["127.0.0.1:6380:6379"]
+    volumes: [redis:/data]
+
+  minio:
+    image: minio/minio:latest
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: portal
+      MINIO_ROOT_PASSWORD: solo-local
+    ports: ["127.0.0.1:9100:9000"]
+    volumes: [minio:/data]
+
+  orthanc:
+    image: orthancteam/orthanc:24.12.0
+    environment:
+      VERBOSE_ENABLED: "false"
+      DICOM_WEB_PLUGIN_ENABLED: "true"
+      ORTHANC__REGISTERED_USERS: '{"portal":"solo-local"}'
+      ORTHANC__DICOM_WEB__ROOT: /visor/dicom-web/
+      ORTHANC__OVERWRITE_INSTANCES: "false"
+    ports: ["127.0.0.1:8043:8042"]
+    volumes: [orthanc:/var/lib/orthanc/db]
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["127.0.0.1:1026:1025", "127.0.0.1:8026:8025"]
+
+volumes:
+  mysql:
+  redis:
+  minio:
+  orthanc:

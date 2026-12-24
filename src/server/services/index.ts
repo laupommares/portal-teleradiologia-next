@@ -1,1 +1,11 @@
-export { account, batches, dashboard, doctors, history, incidences, notifications, reports, studies, templates, viewer } from "../mock";
+export * as account from "./account";
+export * as batches from "./batches";
+export * as dashboard from "./dashboard";
+export * as doctors from "./doctors";
+export * as history from "./history";
+export * as incidences from "./incidences";
+export * as notifications from "./notifications";
+export * as reports from "./reports";
+export * as studies from "./studies";
+export * as templates from "./templates";
+export * as viewer from "./viewer";
