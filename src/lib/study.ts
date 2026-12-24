@@ -65,9 +65,9 @@ export function formatStudyType(type: string | null): string {
 }
 
 export function remainingTime(status: StudyStatus, deadline: Date | null, now = new Date()): string {
-  if (status !== "uninformed" || !deadline) return "-";
+  if (!deadline) return "-";
   const hours = Math.floor((deadline.getTime() - now.getTime()) / 3_600_000);
-  if (hours < 0) return "Vencido";
+  if (hours < 0) return status === "uninformed" ? "Vencido" : "-";
   return `${Math.floor(hours / 24)} d ${hours % 24} h`;
 }
 

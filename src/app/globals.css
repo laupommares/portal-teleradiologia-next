@@ -5,10 +5,6 @@ body {
   background-color: var(--color-background);
 }
 
-[x-cloak] {
-  display: none !important;
-}
-
 :focus-visible {
   outline: none;
 }
@@ -216,4 +212,9 @@ trix-editor:focus-visible {
   outline-offset: 2px;
 }
 
-trix-toolbar .trix-button-group--file-tools { display: none; }
+/* Formatos que el saneador descarta al guardar: no se ofrecen. */
+trix-toolbar .trix-button-group--file-tools,
+trix-toolbar .trix-button--icon-strike,
+trix-toolbar .trix-button--icon-heading-1,
+trix-toolbar .trix-button--icon-quote,
+trix-toolbar .trix-button--icon-code { display: none !important; }
