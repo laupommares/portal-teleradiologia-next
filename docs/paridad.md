@@ -13,7 +13,7 @@ Una fila por función. Rutas relativas a `app/` o `resources/views/` de la refer
 | A4 | `Livewire/Auth/ResetPassword, ValidateHashResetService, UpdatePasswordService` | Restablecer o crear contraseña con enlace; reglas de 8 caracteres, mayúscula y número | hecho | `account.test`, `cuentas.spec` |
 | A5 | `LogoutService` | Cerrar sesión | hecho | `cuentas.spec` |
 | A6 | `routes/web.php, Livewire/Shared/Home, bootstrap/app.php` | Rutas por rol, redirección de inicio y de no autenticados al login | hecho | `acceso.spec` |
-| A7 | `Middleware/AccessLog, LogUtils` | Registro de accesos y errores | hecho | revisión manual de los registros |
+| A7 | `Middleware/AccessLog, LogUtils` | Registro de accesos y errores | hecho | sin prueba automática; salida del servidor revisada |
 | A8 | `Middleware/XRobotsTag, public/robots.txt` | No indexar | hecho | `acceso.spec` |
 | A9 | `views/errors/error` | Página de error y de no encontrado | hecho | `acceso.spec` |
 
@@ -21,13 +21,13 @@ Una fila por función. Rutas relativas a `app/` o `resources/views/` de la refer
 
 | # | Origen | Comportamiento | Estado | Test |
 |---|---|---|---|---|
-| B1 | `livewire/layout/app, components/sidebar, Livewire/Components/Sidebar` | Barra lateral por rol, colapsable y persistente; menú móvil | hecho | revisión manual en navegador |
+| B1 | `livewire/layout/app, components/sidebar, Livewire/Components/Sidebar` | Barra lateral por rol, colapsable y persistente; menú móvil | hecho | `interfaz.spec` |
 | B2 | `components/header, Livewire/Components/Header` | Encabezado: nombre, rol, iniciales, menú de usuario | hecho | `cuentas.spec` |
-| B3 | `SectionHeader, SidebarRouteUtils` | Título, ícono y subtítulo por sección; título de pestaña | hecho | revisión manual en navegador |
-| B4 | `Header, GetUserUserNotificationService` | Últimas 15 notificaciones con contador de no leídas | hecho | `account.test` (servicio) |
-| B5 | `MarkReadNotificationService` | Marcar leídas al pasar el cursor | hecho | `account.test` (servicio) |
-| B6 | `DeleteNotificationService, DeleteAllNotificationsService` | Eliminar una o todas | hecho | `account.test` (servicio) |
-| B7 | `components/{alert-message,button,icon-button,modal,select-dropdown,dropdown-menu,status-badge,pagination}` | Componentes de interfaz, teclado y foco | hecho | revisión manual en navegador |
+| B3 | `SectionHeader, SidebarRouteUtils` | Título, ícono y subtítulo por sección; título de pestaña | hecho | indirecto, en todos los recorridos |
+| B4 | `Header, GetUserUserNotificationService` | Últimas 15 notificaciones con contador de no leídas | hecho | `account.test`, `interfaz.spec` |
+| B5 | `MarkReadNotificationService` | Marcar leídas al pasar el cursor | hecho | `account.test`, `interfaz.spec` |
+| B6 | `DeleteNotificationService, DeleteAllNotificationsService` | Eliminar una o todas | hecho | `account.test`, `interfaz.spec` |
+| B7 | `components/{alert-message,button,icon-button,modal,select-dropdown,dropdown-menu,status-badge,pagination}` | Componentes de interfaz, teclado y foco | hecho | indirecto, en todos los recorridos |
 
 ## C. Resumen
 
@@ -45,11 +45,11 @@ Una fila por función. Rutas relativas a `app/` o `resources/views/` de la refer
 | D3 | `BaseStudies::sortBy` | Orden por fecha y paciente | hecho | `studies.test`, `estudios.spec` |
 | D4 | `BaseStudies, PaginatorUtils, components/pagination` | Paginación 15/25/50 | hecho | `studies.test`, `estudios.spec`, `lib.test` |
 | D5 | `AssingStudyService` | Asignar médico: plazo de 2 días, notificación y correo | hecho | `studies.test`, `flujo.spec` |
-| D6 | `Admin/Studies::enableReassign, AssingStudyService` | Reasignar con confirmación; descarta el borrador | hecho | `studies.test` |
+| D6 | `Admin/Studies::enableReassign, AssingStudyService` | Reasignar con confirmación; descarta el borrador | hecho | `studies.test`, `interfaz.spec` |
 | D7 | `Admin/Studies::bulkAssignStudies, AssingStudyService::bulk` | Asignación múltiple con un solo correo y resultado parcial | hecho | `studies.test`, `estudios.spec` |
 | D8 | `SendBackForReviewService` | Solicitar revisión de un informe finalizado | hecho | `studies.test`, `flujo.spec` |
 | D9 | `DeleteStudiesService, DeleteStudyJob, DeleteStudyService` | Eliminar en segundo plano: PACS, archivos y base; reversión si falla | hecho | `files.test`, `flujo.spec` |
-| D10 | `Admin/Studies::bulkDeleteStudies, syncPendingDeletions` | Eliminación múltiple y aviso al terminar | hecho | `studies.test` (servicio) |
+| D10 | `Admin/Studies::bulkDeleteStudies, syncPendingDeletions` | Eliminación múltiple y aviso al terminar | hecho | `studies.test`, `interfaz.spec` |
 | D11 | `Admin/Studies::toggle*` | Selección entre páginas, seleccionar página, fila bloqueada | hecho | `estudios.spec` (selección de página) |
 | D12 | `ExportStudiesService` | Exportar a Excel lo filtrado | hecho | `server.test`, `flujo.spec` |
 
@@ -70,7 +70,7 @@ Una fila por función. Rutas relativas a `app/` o `resources/views/` de la refer
 | F1 | `Doctor/Studies, Doctor/GetStudiesListedService` | Listado propio: asignados e informados | hecho | `studies.test`, `estudios.spec` |
 | F2 | `RejectStudyService, modal-reject` | Rechazar con motivo; incidencia y aviso al centro | hecho | `studies.test`, `estudios.spec` |
 | F3 | `Doctor/CreateReport, GetStudyService` | Pantalla de informe con datos del paciente, historia, adjuntos e incidencias | hecho | `studies.test`, `flujo.spec` |
-| F4 | `CreateReport::assingTemplate` | Aplicar plantilla | hecho | revisión manual en navegador |
+| F4 | `CreateReport::assingTemplate` | Aplicar plantilla | hecho | `interfaz.spec` |
 | F5 | `CreateReport::saveCurrentWork, HTMLPurifierUtils, HasVisibleText` | Guardar borrador con contenido saneado | hecho | `studies.test`, `flujo.spec` |
 | F6 | `CreateReport::saveReport, CreateReportService` | Finalizar informe: estado, notificación y correo | hecho | `studies.test`, `flujo.spec` |
 | F7 | `OrthancUtils::weasisPACSConnectorUrlLocal` | Abrir imágenes en Weasis | hecho | `files.test` (protocolo; sin el programa Weasis) |
@@ -81,7 +81,7 @@ Una fila por función. Rutas relativas a `app/` o `resources/views/` de la refer
 |---|---|---|---|---|
 | G1 | `Admin/Doctors, GetDoctorsListedService` | Listado | hecho | `admin.test`, `cuentas.spec` |
 | G2 | `AddDoctorService, modal-create-doctor` | Alta con correo de creación de contraseña | hecho | `admin.test`, `cuentas.spec` |
-| G3 | `UpdateDoctorService, modal-edit-doctor` | Edición | hecho | `admin.test` |
+| G3 | `UpdateDoctorService, modal-edit-doctor` | Edición | hecho | `admin.test`, `interfaz.spec` |
 | G4 | `UpdateIsActiveDoctorService` | Activar y desactivar | hecho | `admin.test`, `cuentas.spec` |
 | G5 | `DeleteDoctorService` | Eliminar | hecho | `admin.test`, `cuentas.spec` |
 
@@ -91,7 +91,7 @@ Una fila por función. Rutas relativas a `app/` o `resources/views/` de la refer
 |---|---|---|---|---|
 | H1 | `Admin/Templates, ListTemplateReportService` | Listado | hecho | `admin.test`, `cuentas.spec` |
 | H2 | `Admin/CreateTemplate, CreateTemplateReportService` | Alta | hecho | `admin.test`, `cuentas.spec` |
-| H3 | `Admin/UpdateTemplate, UpdateTemplateReportService` | Edición | hecho | `admin.test` |
+| H3 | `Admin/UpdateTemplate, UpdateTemplateReportService` | Edición | hecho | `admin.test`, `interfaz.spec` |
 | H4 | `DeleteTemplateReportService` | Eliminación | hecho | `admin.test`, `cuentas.spec` |
 
 ## I. Perfil
@@ -99,7 +99,7 @@ Una fila por función. Rutas relativas a `app/` o `resources/views/` de la refer
 | # | Origen | Comportamiento | Estado | Test |
 |---|---|---|---|---|
 | I1 | `Shared/UserProfile, UpdateProfileInfoService` | Datos de la cuenta y nombre del centro | hecho | `account.test`, `cuentas.spec` |
-| I2 | `UserProfile::updatePassword` | Cambiar contraseña | hecho | `account.test` |
+| I2 | `UserProfile::updatePassword` | Cambiar contraseña | hecho | `account.test`, `interfaz.spec` |
 
 ## J. Subida y lotes
 
@@ -132,4 +132,4 @@ Una fila por función. Rutas relativas a `app/` o `resources/views/` de la refer
 |---|---|---|---|---|
 | L1 | `(pedido)` | Aislamiento por empresa en servicios y en la base | hecho | `account.test`, `admin.test`, `studies.test`, `files.test`, `acceso.spec` |
 | L2 | `(pedido)` | Auditoría de acciones sin datos de pacientes | hecho | `studies.test`, `account.test` |
-| L3 | `(pedido)` | Marca configurable | hecho | revisión manual |
+| L3 | `(pedido)` | Marca configurable | hecho | `interfaz.spec` |

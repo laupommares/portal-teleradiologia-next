@@ -15,4 +15,6 @@ export const e2eEnv = {
   MAIL_FROM_NAME: "Portal",
   SMTP_URL: "smtp://127.0.0.1:1026",
   OPERATOR_EMAILS: "admin@sur.test",
+  BRAND_NAME: "Marca de prueba",
+  BRAND_ACCENT: "#123456",
 };
