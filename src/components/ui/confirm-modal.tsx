@@ -18,20 +18,21 @@ type Props = {
 export function ConfirmModal({ title, children, confirmLabel, danger = false, loading, error, onConfirm, onClose }: Props) {
   return (
     <Modal
+      size="sm"
       title={title}
       onClose={onClose}
       footer={
         <>
-          <Button color="gray" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button color={danger ? "error" : "accent"} loading={loading} onClick={onConfirm}>
+          <Button variant={danger ? "destructive" : "primary"} loading={loading} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </>
       }
     >
-      {children}
+      <div className="text-muted-foreground">{children}</div>
       <AlertMessage message={error} className="mt-4" />
     </Modal>
   );

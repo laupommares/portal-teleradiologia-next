@@ -11,6 +11,13 @@ Diferencias deliberadas con la referencia y elecciones técnicas. Lo que no figu
 - El rol es una columna de `users` (`admin` o `medico`): la referencia usa Spatie con dos roles fijos.
 - Fechas en UTC en la base; se muestran en `APP_TIMEZONE`.
 
+## Diseño visual
+
+- La interfaz no sigue el aspecto de la referencia: usa el sistema visual de `agenda-pro` (paleta tinta y papel, Geist, tarjetas sin borde con sombra, barra lateral oscura, íconos Lucide). Los tokens están en `src/app/globals.css`.
+- `BRAND_ACCENT` pinta los botones principales y la barra lateral; tiene que ser un color oscuro, porque lleva texto blanco.
+- En el celular, las tablas de estudios, médicos y plantillas pasan a lista.
+- No se incorporó el modo oscuro de `agenda-pro`: sería una función nueva.
+
 ## Correcciones de seguridad
 
 | Referencia | Acá |

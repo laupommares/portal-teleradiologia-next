@@ -23,7 +23,7 @@ Una fila por función. Rutas relativas a `app/` o `resources/views/` de la refer
 |---|---|---|---|---|
 | B1 | `livewire/layout/app, components/sidebar, Livewire/Components/Sidebar` | Barra lateral por rol, colapsable y persistente; menú móvil | hecho | `interfaz.spec` |
 | B2 | `components/header, Livewire/Components/Header` | Encabezado: nombre, rol, iniciales, menú de usuario | hecho | `cuentas.spec` |
-| B3 | `SectionHeader, SidebarRouteUtils` | Título, ícono y subtítulo por sección; título de pestaña | hecho | indirecto, en todos los recorridos |
+| B3 | `SectionHeader, SidebarRouteUtils` | Título y subtítulo por sección (sin ícono: ver «Diseño visual» en decisiones); título de pestaña | hecho | indirecto, en todos los recorridos |
 | B4 | `Header, GetUserUserNotificationService` | Últimas 15 notificaciones con contador de no leídas | hecho | `account.test`, `interfaz.spec` |
 | B5 | `MarkReadNotificationService` | Marcar leídas al pasar el cursor | hecho | `account.test`, `interfaz.spec` |
 | B6 | `DeleteNotificationService, DeleteAllNotificationsService` | Eliminar una o todas | hecho | `account.test`, `interfaz.spec` |

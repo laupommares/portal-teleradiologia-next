@@ -1,20 +1,26 @@
 "use client";
 
+import { Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
 
 import { addDoctor, deleteDoctor, setDoctorActive, updateDoctor } from "@/app/actions/doctors";
+import { SectionHeader } from "@/components/layout/section-header";
 import { AlertMessage } from "@/components/ui/alert-message";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
-import { Field } from "@/components/ui/field";
-import { Icon } from "@/components/ui/icon";
+import { EmptyState } from "@/components/ui/empty-state";
+import { CHECKBOX, Field } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
-import { Modal } from "@/components/ui/modal";
+import { Modal, MODAL_FOOTER } from "@/components/ui/modal";
+import { HEAD_ROW, HEAD_TEXT, ROW } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { useAction } from "@/components/ui/use-action";
+import { initials } from "@/lib/patient-name";
 import type { DoctorRow } from "@/lib/types";
 
-const COLUMNS = "grid w-max grid-cols-[240px_minmax(280px,1fr)_220px_160px] gap-2 px-4 border-b border-gray";
+const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 sm:grid-cols-[minmax(0,1fr)_8rem_5rem]";
 
 export function DoctorsView({ doctors }: { doctors: DoctorRow[] }) {
   const [editing, setEditing] = useState<DoctorRow | "new" | null>(null);
@@ -28,51 +34,50 @@ export function DoctorsView({ doctors }: { doctors: DoctorRow[] }) {
   }
 
   return (
-    <div className="mx-4 my-4 md:mx-8">
-      <div className="max-w-[1140px] text-sm text-primary">
-        <Button onClick={() => setEditing("new")} className="mb-8">
-          Agregar médico
-        </Button>
-        <div className="overflow-x-auto pb-8">
-          <div className={`${COLUMNS} rounded-t-lg bg-white/75 py-4 text-sm font-semibold text-primary`}>
-            <div className="flex items-center">Correo electrónico</div>
-            <div className="flex items-center">Nombre</div>
-            <div className="flex justify-center">Estado</div>
-            <div className="flex justify-center">
-              <Icon name="settings" className="text-accent" />
+    <>
+      <SectionHeader
+        section="doctors"
+        action={
+          <Button icon={Plus} onClick={() => setEditing("new")}>
+            Agregar médico
+          </Button>
+        }
+      />
+      <Card>
+        <div className={`${COLUMNS} ${HEAD_ROW} ${HEAD_TEXT} h-10 rounded-t-2xl max-sm:hidden`}>
+          <span>Médico</span>
+          <span>Estado</span>
+          <span className="sr-only">Acciones</span>
+        </div>
+        {doctors.map((doctor) => (
+          <div key={doctor.id} data-doctor={doctor.id} className={`${COLUMNS} ${ROW} border-b py-3 last:border-b-0`}>
+            <div className="flex min-w-0 items-center gap-3 max-sm:col-span-2">
+              <Avatar tone="muted" text={initials(doctor.firstName, doctor.lastName)} />
+              <div className="min-w-0">
+                <p className="truncate font-medium">
+                  {doctor.firstName} {doctor.lastName}
+                </p>
+                <p className="truncate text-muted-foreground">{doctor.email}</p>
+              </div>
+            </div>
+            <label className="flex min-h-9 cursor-pointer items-center gap-2 max-sm:pl-11">
+              <input
+                type="checkbox"
+                className={CHECKBOX}
+                checked={doctor.isActive}
+                disabled={toggle.pending}
+                onChange={() => toggle.run(() => setDoctorActive(doctor.id, !doctor.isActive), { onError: (errors) => toast("error", errors.form!) })}
+              />
+              <span className={doctor.isActive ? "" : "text-muted-foreground"}>{doctor.isActive ? "Activo" : "Inactivo"}</span>
+            </label>
+            <div className="flex items-center justify-end">
+              <IconButton icon={Pencil} label="Editar" onClick={() => setEditing(doctor)} />
+              <IconButton icon={Trash2} label="Eliminar" variant="destructive" onClick={() => setDeleting(doctor)} />
             </div>
           </div>
-          {doctors.map((doctor) => (
-            <div key={doctor.id} data-doctor={doctor.id} className={`${COLUMNS} items-center bg-gray-50 py-3 font-sans text-secondary hover:bg-white hover:text-primary`}>
-              <div className="truncate">{doctor.email}</div>
-              <div className="truncate">
-                {doctor.firstName} {doctor.lastName}
-              </div>
-              <div className="flex justify-center">
-                <label className="flex cursor-pointer items-center">
-                  <input
-                    type="checkbox"
-                    className="custom-checkbox mr-2"
-                    checked={doctor.isActive}
-                    disabled={toggle.pending}
-                    onChange={() => toggle.run(() => setDoctorActive(doctor.id, !doctor.isActive), { onError: (errors) => toast("error", errors.form!) })}
-                  />
-                  {doctor.isActive ? "Activo" : "Inactivo"}
-                </label>
-              </div>
-              <div className="flex items-center justify-center gap-2">
-                <IconButton icon="edit" label="Editar" variant="bare" size="auto" onClick={() => setEditing(doctor)} />
-                <IconButton icon="delete" label="Eliminar" variant="bare" size="auto" onClick={() => setDeleting(doctor)} />
-              </div>
-            </div>
-          ))}
-          {doctors.length === 0 && (
-            <div className={`${COLUMNS} rounded-b-lg bg-gray-50 py-12`}>
-              <p className="col-span-4 text-center text-sm italic text-gray-500">No hay médicos.</p>
-            </div>
-          )}
-        </div>
-      </div>
+        ))}
+        {doctors.length === 0 && <EmptyState icon={Users} text="No hay médicos." />}
+      </Card>
 
       {editing && <DoctorModal doctor={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
       {deleting && (
@@ -88,7 +93,7 @@ export function DoctorsView({ doctors }: { doctors: DoctorRow[] }) {
           <p>El médico se eliminará de forma permanente y perderá el acceso.</p>
         </ConfirmModal>
       )}
-    </div>
+    </>
   );
 }
 
@@ -110,20 +115,19 @@ function DoctorModal({ doctor, onClose }: { doctor: DoctorRow | null; onClose: (
   return (
     <Modal
       size="lg"
-      icon={doctor ? "edit" : "person_add"}
       title={doctor ? "Editar médico" : "Agregar médico"}
       subtitle={doctor ? undefined : "Se enviará un correo electrónico al médico con los datos de acceso."}
       onClose={onClose}
     >
-      <form noValidate onSubmit={submit} className="space-y-4 text-secondary">
+      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <Field label="Correo electrónico" type="email" {...bind("email")} />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Nombre" {...bind("firstName")} />
           <Field label="Apellido" {...bind("lastName")} />
         </div>
         <AlertMessage message={errors.form} />
-        <div className="mt-6 flex justify-end gap-3">
-          <Button color="gray" onClick={onClose}>
+        <div className={`mt-2 ${MODAL_FOOTER}`}>
+          <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" loading={pending}>

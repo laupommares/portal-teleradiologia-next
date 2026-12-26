@@ -1,26 +1,24 @@
 "use client";
 
-import Link from "next/link";
+import { SearchX } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-import { Icon } from "./ui/icon";
+import { Button } from "./ui/button";
 
 export function ErrorScreen() {
   const router = useRouter();
   return (
-    <div className="mx-auto flex h-[calc(100vh-82px)] max-w-lg flex-col items-center justify-center px-6 text-center md:h-[calc(100vh-64px)]">
-      <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-accent text-white shadow-lg">
-        <Icon name="error_outline" className="text-5xl!" />
-      </div>
-      <h1 className="mb-3 text-4xl font-bold text-primary">Se produjo un error</h1>
-      <p className="mb-6 text-lg text-secondary">La página no existe o no se pudo cargar.</p>
-      <div className="flex justify-center gap-4">
-        <button type="button" onClick={() => router.back()} className="cursor-pointer rounded-lg bg-gray-200 px-6 py-3 text-sm shadow transition hover:bg-gray-300">
+    <div className="mx-auto flex min-h-[75svh] max-w-lg flex-col items-center justify-center px-6 text-center">
+      <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <SearchX className="size-6" />
+      </span>
+      <h1 className="text-2xl font-semibold">Se produjo un error</h1>
+      <p className="mt-1 text-sm text-muted-foreground">La página no existe o no se pudo cargar.</p>
+      <div className="mt-6 flex gap-2">
+        <Button variant="surface" onClick={() => router.back()}>
           Volver
-        </button>
-        <Link href="/" className="rounded-lg bg-accent px-6 py-3 text-sm text-white shadow transition hover:bg-hover">
-          Ir al inicio
-        </Link>
+        </Button>
+        <Button href="/">Ir al inicio</Button>
       </div>
     </div>
   );

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AuthHeading } from "@/components/auth/auth-heading";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import { PASSWORD_REQUIREMENTS } from "@/lib/password";
 import { account } from "@/server/services";
 
 export const metadata: Metadata = { title: "Restablecer contraseña", referrer: "no-referrer" };
@@ -12,10 +14,10 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/au
   if (typeof hash !== "string" || !(await account.isResetTokenValid(hash))) redirect("/auth/login");
   return (
     <>
-      <h2 className="mb-6 text-center text-3xl font-bold">Restablecer contraseña</h2>
+      <AuthHeading title="Restablecer contraseña" description={PASSWORD_REQUIREMENTS} />
       <ResetPasswordForm hash={hash} />
-      <div className="mt-4 text-center">
-        <Link href="/auth/login" className="text-accent hover:underline">
+      <div className="mt-8 text-center text-sm text-muted-foreground">
+        <Link href="/auth/login" className="font-semibold underline-offset-4 hover:underline">
           Volver al inicio de sesión
         </Link>
       </div>

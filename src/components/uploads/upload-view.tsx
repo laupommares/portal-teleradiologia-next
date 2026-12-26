@@ -1,9 +1,10 @@
 "use client";
 
+import { CloudUpload, Folder, FolderOpen, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Icon, Spinner } from "@/components/ui/icon";
+import { Card } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
 import { isForbiddenFile } from "@/lib/upload";
 
@@ -62,8 +63,8 @@ export function UploadView() {
   }
 
   return (
-    <div className="flex w-full flex-col items-center px-4 py-16">
-      <div className="flex w-full flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-gray bg-white p-8 shadow-lg md:w-2/3">
+    <Card className="p-4 sm:p-6">
+      <div className="flex flex-col items-center gap-6 rounded-xl border border-dashed border-input px-4 py-12">
         <input
           ref={(node) => {
             input.current = node;
@@ -81,40 +82,44 @@ export function UploadView() {
           type="button"
           disabled={loading}
           onClick={() => input.current?.click()}
-          className="flex cursor-pointer flex-col items-center justify-center gap-4 text-secondary disabled:cursor-default disabled:opacity-50"
+          className="flex cursor-pointer flex-col items-center gap-3 rounded-lg p-2 transition-opacity disabled:cursor-default disabled:opacity-50"
         >
-          <Icon name="cloud_upload" className="text-6xl! text-accent" />
-          <span className="text-center text-sm">Seleccionar la carpeta con los estudios</span>
+          <span className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            <CloudUpload className="size-6" />
+          </span>
+          <span className="text-center font-medium">Seleccionar la carpeta con los estudios</span>
         </button>
+        {files.length > 0 && (
+          <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent px-3 py-1 font-medium text-accent-foreground">
+            <Folder className="size-3.5 shrink-0" />
+            <span className="sr-only">Carpeta seleccionada:</span>
+            <span className="truncate">{folder}</span>
+          </p>
+        )}
         {loading ? (
-          <>
-            <div className="mt-8 flex items-center gap-2 text-sm text-accent">
-              <Spinner className="text-base!" />
-              Subiendo carpeta...
+          <div className="flex w-full max-w-md flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5">
+                <Loader2 className="size-4 animate-spin" />
+                Subiendo carpeta...
+              </span>
+              <span className="text-muted-foreground tabular-nums">{progress}%</span>
             </div>
-            <div className="mt-4 h-4 w-full max-w-xl overflow-hidden rounded bg-gray-200">
-              <div className="h-4 rounded bg-accent transition-all" style={{ width: `${progress}%` }} />
+            <div className="h-2 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
             </div>
-            <p className="mt-2 text-center text-sm text-secondary">{progress}%</p>
-          </>
+          </div>
         ) : (
-          <div className="mt-8 flex items-center justify-center gap-4 max-md:flex-col">
-            <Button color="outline" onClick={() => input.current?.click()}>
+          <div className="flex gap-2 max-sm:w-full max-sm:flex-col">
+            <Button variant="outline" icon={FolderOpen} onClick={() => input.current?.click()}>
               Seleccionar carpeta
             </Button>
-            <Button onClick={upload}>Subir carpeta</Button>
-          </div>
-        )}
-        {files.length > 0 && (
-          <div className="mt-4 w-full max-w-xl rounded-lg border border-gray bg-gray-50 p-4 text-xs shadow-inner">
-            <h3 className="mb-2 font-semibold text-secondary">Carpeta seleccionada</h3>
-            <div className="mb-2 flex items-center gap-1 font-medium text-secondary">
-              <Icon name="drive_folder_upload" className="text-base! text-accent" />
-              <span>{folder}</span>
-            </div>
+            <Button icon={CloudUpload} onClick={upload}>
+              Subir carpeta
+            </Button>
           </div>
         )}
       </div>
-    </div>
+    </Card>
   );
 }

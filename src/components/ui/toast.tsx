@@ -1,9 +1,9 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { ALERT_STYLES, type AlertType } from "./alert-message";
-import { Icon } from "./icon";
+import { TOAST_STYLES, type AlertType } from "./alert-message";
 
 const MAX_TOASTS = 4;
 const EVENT = "portal:toast";
@@ -24,7 +24,7 @@ export function Toaster() {
     const onToast = (event: Event) => {
       const item = (event as CustomEvent<Toast>).detail;
       setToasts((list) => [...list.filter((other) => other.message !== item.message), item].slice(-MAX_TOASTS));
-      const { timeout } = ALERT_STYLES[item.type];
+      const { timeout } = TOAST_STYLES[item.type];
       if (timeout > 0) timers.add(setTimeout(() => dismiss(item.id), timeout));
     };
     window.addEventListener(EVENT, onToast);
@@ -39,20 +39,26 @@ export function Toaster() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 top-22 z-[60] flex flex-col gap-2 md:inset-x-auto md:right-6 md:w-[360px]">
-      {toasts.map((item) => (
-        <div
-          key={item.id}
-          data-toast={item.type}
-          className={`toast-enter pointer-events-auto flex items-start gap-2.5 rounded-xl border border-l-[3px] border-gray bg-white py-3 pl-3 pr-2 text-sm text-primary shadow-lg ${ALERT_STYLES[item.type].border}`}
-        >
-          <Icon name={ALERT_STYLES[item.type].icon} className={`text-[18px]! leading-snug ${ALERT_STYLES[item.type].text}`} />
-          <span className="flex-1 leading-snug">{item.message}</span>
-          <button type="button" onClick={() => dismiss(item.id)} className="shrink-0 cursor-pointer text-secondary transition-colors hover:text-primary">
-            <Icon name="close" className="text-[16px]!" />
-          </button>
-        </div>
-      ))}
+    <div className="pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[60] flex flex-col gap-2 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[360px]">
+      {toasts.map((item) => {
+        const { icon: Icon, className } = TOAST_STYLES[item.type];
+        return (
+          <div key={item.id} data-toast={item.type} className="pointer-events-auto flex animate-rise items-center gap-3 rounded-xl bg-popover px-3 py-2 text-sm font-medium shadow-overlay">
+            <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${className}`}>
+              <Icon className="size-4.5" />
+            </span>
+            <span className="flex-1 leading-snug">{item.message}</span>
+            <button
+              type="button"
+              onClick={() => dismiss(item.id)}
+              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <X className="size-4" />
+              <span className="sr-only">Cerrar aviso</span>
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }

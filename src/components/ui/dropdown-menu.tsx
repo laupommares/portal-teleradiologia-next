@@ -1,8 +1,10 @@
 "use client";
 
+import { EllipsisVertical } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { IconButton } from "./icon-button";
+import { useAnchored } from "./use-anchored";
 
 export type MenuItem = { label: string; onSelect: () => void; danger?: boolean };
 
@@ -11,6 +13,8 @@ export function DropdownMenu({ items, disabled = false }: { items: MenuItem[]; d
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+
+  useAnchored(open && !disabled, trigger, panel, "end");
 
   useEffect(() => {
     if (!open) return;
@@ -42,9 +46,9 @@ export function DropdownMenu({ items, disabled = false }: { items: MenuItem[]; d
 
   return (
     <div ref={root} className="relative" onKeyDown={onKeyDown}>
-      <IconButton ref={trigger} icon="more_vert" size="sm" variant="bare" disabled={disabled} onClick={() => setOpen(!open)} data-row-menu />
+      <IconButton ref={trigger} icon={EllipsisVertical} label="Acciones" quiet disabled={disabled} onClick={() => setOpen(!open)} data-row-menu />
       {open && !disabled && (
-        <div ref={panel} className="fade-enter absolute right-0 top-full z-50 mt-2 max-h-64 w-44 overflow-auto rounded-control border border-gray-200 bg-white py-1 text-left shadow-lg">
+        <div ref={panel} className="fixed z-50 max-h-64 w-48 animate-fade overflow-auto rounded-xl bg-popover p-1.5 text-left shadow-overlay">
           {items.map((item) => (
             <button
               key={item.label}
@@ -54,10 +58,10 @@ export function DropdownMenu({ items, disabled = false }: { items: MenuItem[]; d
                 hide();
                 item.onSelect();
               }}
-              className={`flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm transition-colors focus:outline-none ${
+              className={`flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors focus-visible:ring-0 sm:min-h-8 ${
                 item.danger
-                  ? "text-error hover:bg-error-soft focus:bg-error-soft"
-                  : "text-secondary hover:bg-accent-soft hover:text-accent focus:bg-accent-soft focus:text-accent"
+                  ? "text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+                  : "hover:bg-muted focus:bg-muted"
               }`}
             >
               {item.label}

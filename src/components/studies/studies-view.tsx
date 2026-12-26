@@ -1,15 +1,19 @@
 "use client";
 
+import { ArrowDown, ArrowUp, ChevronsUpDown, FileSpreadsheet, ScanLine, Trash2, UserPlus, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { assignStudy, deleteStudies, getDeletionState, openHistory, openIncidences, sendBackForReview } from "@/app/actions/studies";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import type { MenuItem } from "@/components/ui/dropdown-menu";
-import { Icon } from "@/components/ui/icon";
-import { IconButton } from "@/components/ui/icon-button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { CHECKBOX } from "@/components/ui/field";
 import { Pagination } from "@/components/ui/pagination";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
+import { HEAD_ROW, HEAD_TEXT } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { useAction } from "@/components/ui/use-action";
 import { bulkAssignMessage, deletionQueuedMessage, deletionResult } from "@/lib/study-messages";
@@ -25,8 +29,8 @@ import { StudyRow } from "./study-row";
 
 const POLL_MS = 4000;
 const COLUMNS: Record<Role, string> = {
-  admin: "grid-cols-[48px_140px_48px_150px_minmax(214px,_1fr)_180px_130px_80px_240px_48px]",
-  medico: "grid-cols-[140px_40px_150px_minmax(214px,1fr)_180px_80px_160px_48px]",
+  admin: "md:grid-cols-[1.25rem_5.5rem_2.5rem_9rem_minmax(11rem,1.4fr)_minmax(8.5rem,1fr)_4.5rem_4.5rem_12rem_2.25rem]",
+  medico: "md:grid-cols-[5.5rem_2.5rem_9rem_minmax(12rem,1.4fr)_minmax(9rem,1fr)_5.5rem_11rem_2.25rem]",
 };
 
 type Dialog =
@@ -184,7 +188,7 @@ export function StudiesView({ role, query, list, doctors }: Props) {
   const selectedCount = selectedIds.length;
 
   return (
-    <div className="mx-8 my-4 max-md:mx-4">
+    <Card>
       <StudyFilters
         key={`${query.status}-${query.doctorId}`}
         status={query.status}
@@ -197,104 +201,95 @@ export function StudiesView({ role, query, list, doctors }: Props) {
           go(filters);
         }}
       />
-      <div className="text-sm">
-        <div className="my-4 flex flex-wrap items-center justify-between gap-2 max-md:mx-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <div className="flex h-10 items-center gap-2 whitespace-nowrap text-sm text-secondary">
-                <Icon name="medical_information" className="text-[18px]! text-accent" />
-                <span data-total>
-                  <span className="font-semibold text-primary">{list.total}</span> {list.total === 1 ? "estudio" : "estudios"}
-                </span>
-              </div>
-              {isAdmin && <IconButton icon="download" label="Exportar a Excel" loading={exporting} disabled={list.total === 0} onClick={exportList} />}
-            </div>
-            {selectedCount > 0 && (
-              <>
-                <span className="h-6 w-px bg-gray-200" />
-                <div className="flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white pl-3 pr-1 shadow-sm">
-                  <span className="whitespace-nowrap text-sm text-primary">
-                    <span className="font-semibold">{selectedCount}</span> {selectedCount === 1 ? "seleccionado" : "seleccionados"}
-                  </span>
-                  <IconButton icon="person_add" label="Asignar médico" variant="solid" size="sm" onClick={() => setDialog({ type: "bulk-assign" })} />
-                  <IconButton icon="delete" label="Eliminar" color="error" variant="solid" size="sm" onClick={() => setDialog({ type: "bulk-delete" })} />
-                  <IconButton icon="close" label="Quitar selección" color="gray" variant="bare" size="sm" onClick={() => setSelection(new Map())} />
-                </div>
-              </>
-            )}
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-2.5">
+        {selectedCount > 0 ? (
+          <div data-selection className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 whitespace-nowrap">
+              <span className="font-semibold tabular-nums">{selectedCount}</span> {selectedCount === 1 ? "seleccionado" : "seleccionados"}
+            </span>
+            <Button variant="accent" size="sm" icon={UserPlus} onClick={() => setDialog({ type: "bulk-assign" })}>
+              Asignar médico
+            </Button>
+            <Button variant="destructive" size="sm" icon={Trash2} onClick={() => setDialog({ type: "bulk-delete" })}>
+              Eliminar
+            </Button>
+            <Button variant="ghost" size="sm" icon={X} onClick={() => setSelection(new Map())}>
+              Quitar selección
+            </Button>
           </div>
+        ) : (
+          <span data-total className="text-muted-foreground">
+            <span className="font-semibold text-foreground tabular-nums">{list.total}</span> {list.total === 1 ? "estudio" : "estudios"}
+          </span>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex items-center gap-2">
-            <span className="whitespace-nowrap text-sm text-secondary">Estudios por página:</span>
-            <SelectDropdown<number>
-              name="items-per-page"
-              value={query.itemsPerPage}
-              options={ITEMS_PER_PAGE_OPTIONS.map((option) => ({ value: option, label: String(option) }))}
-              onChange={(itemsPerPage) => go({ itemsPerPage })}
-            />
-          </div>
-        </div>
-
-        <div className={`overflow-x-auto pb-48 transition-opacity ${navigating ? "opacity-60" : ""} -mb-44`}>
-          <div className={`grid min-w-max items-center gap-1 rounded-t-lg border-b border-gray bg-white px-2 py-3 font-semibold text-primary ${COLUMNS[role]}`}>
-            {isAdmin && (
-              <div className="flex justify-center">
-                <input
-                  type="checkbox"
-                  tabIndex={-1}
-                  data-select-page
-                  className="custom-checkbox"
-                  checked={allSelected}
-                  disabled={selectable.length === 0}
-                  ref={(node) => {
-                    if (node) node.indeterminate = selectedOnPage > 0 && !allSelected;
-                  }}
-                  onChange={togglePage}
-                />
-              </div>
-            )}
-            {headers.map(({ label, sort: field }) => (
-              <div key={label} className="flex justify-center whitespace-nowrap">
-                {field ? <SortHeader label={label} active={query.sortBy === field} direction={query.sortDirection} disabled={navigating} onClick={() => sort(field)} /> : label}
-              </div>
-            ))}
-            <div className="flex justify-center">
-              <Icon name="settings" className="text-accent" />
+            <span className="whitespace-nowrap text-muted-foreground">Estudios por página:</span>
+            <div className="w-18">
+              <SelectDropdown<number>
+                name="items-per-page"
+                value={query.itemsPerPage}
+                options={ITEMS_PER_PAGE_OPTIONS.map((option) => ({ value: option, label: String(option) }))}
+                onChange={(itemsPerPage) => go({ itemsPerPage })}
+              />
             </div>
           </div>
-          {list.rows.map((study) => (
-            <StudyRow
-              key={study.id}
-              study={study}
-              role={role}
-              columns={COLUMNS[role]}
-              doctors={doctors}
-              selected={selection.has(study.id)}
-              reassigning={reassigning.has(study.id)}
-              assigning={assigningId === study.id}
-              menu={menuFor(study)}
-              onToggle={() => toggleRow(study)}
-              onAssign={(doctorId) => assign(study, doctorId)}
-              onHistory={() => showHistory(study)}
-              onIncidences={() => showIncidences(study)}
-              onReject={() => setDialog({ type: "reject", study })}
-            />
-          ))}
-          {list.rows.length === 0 && (
-            <div className="border-b border-gray bg-gray-50 p-2">
-              <div className="my-8 flex flex-col items-center justify-center text-center">
-                <Icon name="medical_information" className="mb-3 text-5xl! text-gray-300" />
-                <p className="text-sm italic text-gray-500">No hay estudios para mostrar.</p>
-              </div>
-            </div>
+          {isAdmin && (
+            <Button variant="outline" icon={FileSpreadsheet} loading={exporting} disabled={list.total === 0} onClick={exportList}>
+              Exportar a Excel
+            </Button>
           )}
         </div>
+      </div>
 
-        <div className="relative my-6 flex flex-col items-center justify-between gap-2 px-4 md:flex-row">
-          <div className="text-sm text-secondary">
-            {list.rows.length} de {list.total} estudios
-          </div>
-          <Pagination page={list.page} lastPage={list.lastPage} onPage={(page) => go({ page })} />
+      <div className={`scrollbar-soft overflow-x-auto transition-opacity ${navigating ? "opacity-60" : ""}`}>
+        <div className={`flex min-h-10 items-center gap-4 px-4 py-2 md:grid md:min-w-max md:gap-3 ${HEAD_ROW} ${HEAD_TEXT} ${COLUMNS[role]}`}>
+          {isAdmin && (
+            <input
+              type="checkbox"
+              tabIndex={-1}
+              data-select-page
+              className={CHECKBOX}
+              checked={allSelected}
+              disabled={selectable.length === 0}
+              ref={(node) => {
+                if (node) node.indeterminate = selectedOnPage > 0 && !allSelected;
+              }}
+              onChange={togglePage}
+            />
+          )}
+          {headers.map(({ label, sort: field }) => (
+            <div key={label} className={`leading-tight ${field ? "" : "max-md:hidden"}`}>
+              {field ? <SortHeader label={label} active={query.sortBy === field} direction={query.sortDirection} disabled={navigating} onClick={() => sort(field)} /> : label}
+            </div>
+          ))}
         </div>
+        {list.rows.map((study) => (
+          <StudyRow
+            key={study.id}
+            study={study}
+            role={role}
+            columns={COLUMNS[role]}
+            doctors={doctors}
+            selected={selection.has(study.id)}
+            reassigning={reassigning.has(study.id)}
+            assigning={assigningId === study.id}
+            menu={menuFor(study)}
+            onToggle={() => toggleRow(study)}
+            onAssign={(doctorId) => assign(study, doctorId)}
+            onHistory={() => showHistory(study)}
+            onIncidences={() => showIncidences(study)}
+            onReject={() => setDialog({ type: "reject", study })}
+          />
+        ))}
+        {list.rows.length === 0 && <EmptyState icon={ScanLine} text="No hay estudios para mostrar." />}
+      </div>
+
+      <div className="flex flex-col items-center justify-between gap-3 border-t px-4 py-3 md:flex-row">
+        <span className="text-muted-foreground tabular-nums">
+          {list.rows.length} de {list.total} estudios
+        </span>
+        <Pagination page={list.page} lastPage={list.lastPage} onPage={(page) => go({ page })} />
       </div>
 
       {dialog?.type === "delete" && (
@@ -361,19 +356,21 @@ export function StudiesView({ role, query, list, doctors }: Props) {
       {dialog?.type === "reject" && <RejectModal studyId={dialog.study.id} onClose={close} />}
       {dialog?.type === "history" && <HistoryModal studyId={dialog.study.id} patientName={dialog.study.patientName} history={dialog.history} onClose={close} />}
       {dialog?.type === "incidences" && <IncidencesModal studyId={dialog.study.id} patientName={isAdmin ? dialog.study.patientName : null} initial={dialog.items} onClose={close} />}
-    </div>
+    </Card>
   );
 }
 
 function SortHeader({ label, active, direction, disabled, onClick }: { label: string; active: boolean; direction: "asc" | "desc"; disabled: boolean; onClick: () => void }) {
-  const arrow = (on: boolean) => `text-[14px] transition-colors ${on ? "text-accent" : "text-gray-300 group-hover:text-gray-400"}`;
+  const Arrow = !active ? ChevronsUpDown : direction === "asc" ? ArrowUp : ArrowDown;
   return (
-    <button type="button" disabled={disabled} onClick={onClick} className={`group flex cursor-pointer select-none items-center gap-1 transition-colors ${active ? "text-accent" : "text-primary hover:text-accent"}`}>
-      <span>{label}</span>
-      <span className="flex flex-col -space-y-3 leading-none">
-        <Icon name="arrow_drop_up" className={arrow(active && direction === "desc")} />
-        <Icon name="arrow_drop_down" className={arrow(active && direction === "asc")} />
-      </span>
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex cursor-pointer items-center gap-1 rounded-md tracking-wider whitespace-nowrap uppercase transition-colors select-none hover:text-foreground max-md:min-h-9 ${active ? "text-foreground" : ""}`}
+    >
+      {label}
+      <Arrow className="size-3.5 shrink-0" />
     </button>
   );
 }

@@ -59,9 +59,9 @@ export function RichEditor({ initialValue, onChange, version = 0, className = ""
   }, [version]);
 
   return (
-    <div ref={host} className="flex min-h-0 flex-1 flex-col">
+    <div ref={host} className="rich-editor flex min-h-0 flex-1 flex-col">
       <input id="rich-editor-input" type="hidden" />
-      {createElement("trix-editor", { input: "rich-editor-input", class: `rounded bg-white p-2 text-primary ${className}` })}
+      {createElement("trix-editor", { input: "rich-editor-input", class: `bg-card text-sm leading-relaxed ${className}` })}
     </div>
   );
 }

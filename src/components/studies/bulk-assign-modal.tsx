@@ -1,10 +1,12 @@
 "use client";
 
+import { UserRound } from "lucide-react";
 import { useState } from "react";
 
 import { bulkAssignStudies } from "@/app/actions/studies";
 import { AlertMessage } from "@/components/ui/alert-message";
 import { Button } from "@/components/ui/button";
+import { LABEL } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
 import { useAction } from "@/components/ui/use-action";
@@ -26,13 +28,11 @@ export function BulkAssignModal({ selectedCount, assignable, doctors, onDone, on
 
   return (
     <Modal
-      icon="person_add"
-      scroll={false}
       title={count === 1 ? "Asignar 1 estudio" : `Asignar ${count} estudios`}
       onClose={onClose}
       footer={
         <>
-          <Button color="gray" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           {count > 0 && (
@@ -47,9 +47,9 @@ export function BulkAssignModal({ selectedCount, assignable, doctors, onDone, on
         <AlertMessage type="info" message="Los estudios seleccionados ya tienen médico. Solo se pueden asignar estudios sin asignar." />
       ) : (
         <>
-          <label className="mb-1 block text-sm font-medium">Médico</label>
-          <SelectDropdown name="bulk-doctor" value={doctorId} options={doctors.map((doctor) => ({ value: doctor.id, label: doctor.name }))} onChange={setDoctorId} icon="person" emptyText="Sin médicos" />
-          <AlertMessage message={errors.doctorId} className="mt-1" />
+          <label className={`mb-2 ${LABEL}`}>Médico</label>
+          <SelectDropdown name="bulk-doctor" value={doctorId} options={doctors.map((doctor) => ({ value: doctor.id, label: doctor.name }))} onChange={setDoctorId} icon={UserRound} emptyText="Sin médicos" />
+          <AlertMessage message={errors.doctorId} className="mt-2" />
           {skipped > 0 && (
             <AlertMessage
               type="info"

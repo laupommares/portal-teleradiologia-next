@@ -1,13 +1,19 @@
 import type { BatchStatus } from "@/lib/types";
 
-const STATUSES: Record<BatchStatus, { className: string; label: string }> = {
-  complete: { className: "bg-success-soft text-success", label: "Completado" },
-  processing: { className: "bg-accent-soft text-accent", label: "En proceso" },
-  pending: { className: "bg-warning-soft text-primary", label: "Pendiente" },
-  fail: { className: "bg-error-soft text-error", label: "Con errores" },
+import type { Tone } from "./tone-icon";
+
+const STATUSES: Record<BatchStatus, { tone: Tone; label: string }> = {
+  complete: { tone: "verde", label: "Completado" },
+  processing: { tone: "azul", label: "En proceso" },
+  pending: { tone: "amarillo", label: "Pendiente" },
+  fail: { tone: "rosa", label: "Con errores" },
 };
 
 export function StatusBadge({ status }: { status: BatchStatus }) {
-  const { className, label } = STATUSES[status];
-  return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}>{label}</span>;
+  const { tone, label } = STATUSES[status];
+  return (
+    <span data-tone={tone} className="inline-flex h-5 items-center rounded-full bg-tone px-2 text-xs font-semibold whitespace-nowrap text-tone-ink">
+      {label}
+    </span>
+  );
 }

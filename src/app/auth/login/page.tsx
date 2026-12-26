@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { AuthHeading } from "@/components/auth/auth-heading";
 import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = { title: "Inicio de sesión" };
@@ -7,7 +8,7 @@ export const metadata: Metadata = { title: "Inicio de sesión" };
 export default function LoginPage() {
   return (
     <>
-      <h2 className="mb-8 text-center text-3xl font-bold">Iniciar sesión</h2>
+      <AuthHeading title="Iniciar sesión" description="Ingresar con el correo electrónico y la contraseña de la cuenta." />
       <LoginForm />
     </>
   );

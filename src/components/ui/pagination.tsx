@@ -1,24 +1,27 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
 import { pageItems } from "@/lib/pagination";
 
-const IDLE = "px-3 py-2 bg-white border border-gray-300 rounded hover:bg-accent hover:text-white transition cursor-pointer";
-const OFF = "px-3 py-2 bg-gray-100 text-gray-400 rounded cursor-default";
+const ITEM = "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2.5 text-sm font-medium tabular-nums transition-colors sm:h-8 sm:min-w-8";
+const IDLE = `${ITEM} cursor-pointer hover:bg-muted disabled:pointer-events-none disabled:opacity-50`;
 
 export function Pagination({ page, lastPage, onPage }: { page: number; lastPage: number; onPage: (page: number) => void }) {
   if (lastPage <= 1) return null;
   return (
-    <nav className="mt-6 flex justify-center" data-pagination>
-      <ul className="inline-flex items-center space-x-1 text-sm">
+    <nav className="flex justify-center" data-pagination>
+      <ul className="inline-flex flex-wrap items-center justify-center gap-1">
         <li>
-          <button type="button" disabled={page === 1} onClick={() => onPage(page - 1)} className={page === 1 ? OFF : IDLE}>
-            « Anterior
+          <button type="button" disabled={page === 1} onClick={() => onPage(page - 1)} className={IDLE}>
+            <ChevronLeft className="size-4" />
+            <span className="max-sm:sr-only">Anterior</span>
           </button>
         </li>
         {pageItems(page, lastPage).map((item, index) => (
           <li key={item === "…" ? `gap-${index}` : item}>
             {item === "…" ? (
-              <span className="px-3 py-2 text-gray-500">...</span>
+              <span className="px-1 text-muted-foreground">…</span>
             ) : item === page ? (
-              <span className="rounded bg-accent px-3 py-2 font-semibold text-white">{item}</span>
+              <span className={`${ITEM} bg-primary text-primary-foreground`}>{item}</span>
             ) : (
               <button type="button" onClick={() => onPage(item)} className={IDLE}>
                 {item}
@@ -27,8 +30,9 @@ export function Pagination({ page, lastPage, onPage }: { page: number; lastPage:
           </li>
         ))}
         <li>
-          <button type="button" disabled={page === lastPage} onClick={() => onPage(page + 1)} className={page === lastPage ? OFF : IDLE}>
-            Siguiente »
+          <button type="button" disabled={page === lastPage} onClick={() => onPage(page + 1)} className={IDLE}>
+            <span className="max-sm:sr-only">Siguiente</span>
+            <ChevronRight className="size-4" />
           </button>
         </li>
       </ul>

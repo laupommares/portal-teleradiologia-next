@@ -1,26 +1,25 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { Icon } from "./icon";
-
-const SIZES = { sm: "max-w-sm", md: "max-w-md", lg: "max-w-xl", xl: "max-w-3xl", "2xl": "max-w-5xl" };
+const SIZES = { sm: "sm:max-w-sm", md: "sm:max-w-md", lg: "sm:max-w-xl", "2xl": "sm:max-w-5xl" };
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export const MODAL_FOOTER = "flex shrink-0 gap-2 *:flex-1 sm:justify-end sm:*:flex-none";
 
 type Props = {
   onClose: () => void;
   title: string;
   subtitle?: string;
-  icon?: string;
   size?: keyof typeof SIZES;
-  scroll?: boolean;
   footer?: ReactNode;
   children: ReactNode;
 };
 
 /** Se monta solo mientras está abierto: `{open && <Modal …/>}`. */
-export function Modal({ onClose, title, subtitle, icon, size = "md", scroll = true, footer, children }: Props) {
+export function Modal({ onClose, title, subtitle, size = "md", footer, children }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
 
@@ -30,14 +29,17 @@ export function Modal({ onClose, title, subtitle, icon, size = "md", scroll = tr
 
   useEffect(() => {
     const trigger = document.activeElement as HTMLElement | null;
-    const scroller = document.querySelector("main");
+    const root = document.documentElement;
     const onKey = (event: globalThis.KeyboardEvent) => event.key === "Escape" && close.current();
     panel.current?.focus();
     window.addEventListener("keydown", onKey);
-    if (scroller) scroller.style.overflow = "hidden";
+    // El margen compensa la barra de desplazamiento para que la página no se corra.
+    root.style.paddingRight = `${window.innerWidth - root.clientWidth}px`;
+    root.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
-      if (scroller) scroller.style.overflow = "";
+      root.style.overflow = "";
+      root.style.paddingRight = "";
       if (trigger?.isConnected) trigger.focus();
     };
   }, []);
@@ -59,27 +61,30 @@ export function Modal({ onClose, title, subtitle, icon, size = "md", scroll = tr
 
   return createPortal(
     <div
-      className="modal-focus fade-enter fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 font-poppins text-primary"
+      className="fixed inset-0 z-50 flex animate-fade items-end justify-center bg-foreground/25 p-2 backdrop-blur-xs sm:items-center sm:p-4"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
       onKeyDown={trapFocus}
     >
-      <div ref={panel} tabIndex={-1} data-modal className={`modal-panel relative flex max-h-full w-full flex-col rounded-2xl bg-white p-6 shadow-xl ${SIZES[size]}`}>
-        <button type="button" onClick={onClose} className="absolute right-4 top-4 flex cursor-pointer items-center rounded text-secondary transition-colors hover:text-primary">
-          <Icon name="close" className="text-xl!" />
-        </button>
-        <div className="mb-4 flex shrink-0 items-center gap-3 pr-8">
-          {icon && (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white">
-              <Icon name={icon} />
-            </div>
-          )}
-          <div className="min-w-0">
-            <h2 className="break-words text-xl font-semibold text-primary">{title}</h2>
-            {subtitle && <p className="text-sm text-secondary">{subtitle}</p>}
-          </div>
+      <div
+        ref={panel}
+        tabIndex={-1}
+        data-modal
+        className={`relative flex max-h-[92dvh] w-full animate-pop flex-col gap-4 rounded-2xl bg-popover p-6 shadow-overlay focus-visible:ring-0 ${SIZES[size]}`}
+      >
+        <div className="flex shrink-0 flex-col gap-1.5 pr-8">
+          <h2 className="text-lg leading-snug font-semibold break-words">{title}</h2>
+          {subtitle && <p className="text-sm break-words text-muted-foreground">{subtitle}</p>}
         </div>
-        <div className={`-mx-6 -my-1 min-h-0 flex-1 px-6 py-1 ${scroll ? "scroll-area overflow-y-auto" : ""}`}>{children}</div>
-        {footer && <div className="mt-6 flex shrink-0 justify-end gap-3">{footer}</div>}
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors after:absolute after:-inset-2 hover:bg-muted hover:text-foreground"
+        >
+          <X className="size-4" />
+          <span className="sr-only">Cerrar</span>
+        </button>
+        <div className="scrollbar-soft -mx-6 -my-1 min-h-0 flex-1 overflow-y-auto px-6 py-1 text-sm">{children}</div>
+        {footer && <div className={MODAL_FOOTER}>{footer}</div>}
       </div>
     </div>,
     document.body,

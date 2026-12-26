@@ -5,20 +5,19 @@ import { login, open, toast } from "../support/browser";
 test("marca configurable, menú lateral persistente y menú móvil", async ({ browser }) => {
   const page = await open(browser, "admin@norte.test");
   await expect(page).toHaveTitle(/Marca de prueba/);
-  const accent = page.locator("nav > button");
-  await expect(accent).toHaveCSS("background-color", "rgb(18, 52, 86)");
   const link = page.locator("nav").getByRole("link", { name: "Médicos" });
   await expect(link).toContainText("Médicos");
   const nav = page.locator("nav");
-  await expect(nav).toHaveCSS("width", "220px");
-  await accent.click();
-  await expect(nav).toHaveCSS("width", "70px");
+  await expect(nav).toHaveCSS("background-color", "rgb(18, 52, 86)");
+  await expect(nav).toHaveCSS("width", "256px");
+  await page.locator("nav > button").click();
+  await expect(nav).toHaveCSS("width", "72px");
   await page.reload();
-  await expect(nav).toHaveCSS("width", "70px");
+  await expect(nav).toHaveCSS("width", "72px");
 
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(page.locator("nav")).toBeHidden();
-  await page.locator("button", { hasText: "menu" }).first().click();
+  await page.locator("[data-mobile-menu]").click();
   await page.getByRole("link", { name: "Plantillas" }).click();
   await expect(page).toHaveURL(/\/admin\/templates$/);
 });
@@ -34,7 +33,7 @@ test("notificaciones y cambio de contraseña desde el perfil", async ({ browser 
   await expect(page.locator("[data-unread]")).toHaveCount(0);
   await page.locator("[data-notifications]").click();
   await expect(async () => {
-    const remove = page.locator("li button", { hasText: "close" }).first();
+    const remove = page.locator("li button", { hasText: "Eliminar" }).first();
     if (await remove.isVisible()) await remove.click();
     await expect(page.getByText("No hay notificaciones.")).toBeVisible({ timeout: 1000 });
   }).toPass();
@@ -72,7 +71,7 @@ test("reasignar con confirmación y eliminar varios", async ({ browser }) => {
   const ids = (await page.locator("[data-study]").evaluateAll((rows) => rows.map((item) => item.getAttribute("data-study")!))).slice(-2);
   for (const target of ids) await page.locator(`[data-study="${target}"] input[type=checkbox]`).click();
   await expect(page.getByText("2 seleccionados")).toBeVisible();
-  await page.getByRole("button", { name: "delete Eliminar" }).click();
+  await page.locator("[data-selection]").getByRole("button", { name: "Eliminar" }).click();
   await expect(page.getByText("¿Eliminar 2 estudios?")).toBeVisible();
   await page.locator("[data-modal]").getByRole("button", { name: "Eliminar" }).click();
   for (const target of ids) await expect(page.locator(`[data-study="${target}"]`)).toHaveCount(0, { timeout: 30_000 });

@@ -4,9 +4,9 @@ export const brand = {
     return process.env.BRAND_NAME || "Portal de Imágenes";
   },
   get accent() {
-    return process.env.BRAND_ACCENT || "#04798B";
+    return process.env.BRAND_ACCENT || "#101A34";
   },
   get accentHover() {
-    return process.env.BRAND_ACCENT_HOVER || "#035C6D";
+    return process.env.BRAND_ACCENT_HOVER || "#40485D";
   },
 };

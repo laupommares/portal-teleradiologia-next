@@ -25,11 +25,12 @@ y `docs/decisiones.md` las diferencias deliberadas.
 
 ## Convenciones
 
-- Colores solo por tokens de `@theme` (`globals.css`). Modales con `<Modal>`, mensajes con `<AlertMessage>` o `toast()`.
+- Colores solo por tokens de `globals.css`; estados con `data-tone` (`bg-tone`, `text-tone-ink`), siempre junto a una palabra. Tarjetas con `<Card>`, modales con `<Modal>`, mensajes con `<AlertMessage>` o `toast()`. Íconos de `lucide-react`.
+- El sistema visual es el de `../agenda-pro` (ver `docs/decisiones.md`). Un solo botón principal por pantalla; el resto, `outline`, `surface`, `accent` o `ghost`.
 - Texto: español neutro e impersonal. Acciones en infinitivo; éxito «Estudio asignado.»;
   error «No se pudo + acción. + qué hacer.»; validación «{Campo} es obligatorio.»; vacío «No hay {elementos}.».
   Mayúscula de oración, sin emojis ni exclamaciones, plurales reales, fechas dd/mm/aaaa y hora de 24 h.
-- Sin `aria-*` decorativo (decisión de la referencia); foco visible en formularios y modales.
+- Sin `aria-*` decorativo (decisión de la referencia); foco visible en todo lo interactivo.
 - Pocos comentarios: solo decisiones que no se deducen del código.
 
 ## Comandos

@@ -8,7 +8,7 @@ import { useAction } from "@/components/ui/use-action";
 export function RetryButton({ id }: { id: string }) {
   const { pending, run } = useAction();
   return (
-    <Button color="outline" loading={pending} onClick={() => run(() => retryJob(id), { onError: (errors) => toast("error", errors.form!) })}>
+    <Button variant="outline" loading={pending} onClick={() => run(() => retryJob(id), { onError: (errors) => toast("error", errors.form!) })}>
       Reintentar
     </Button>
   );

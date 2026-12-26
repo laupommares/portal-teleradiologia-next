@@ -1,11 +1,13 @@
 "use client";
 
+import { Pencil, X } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
 
 import { updatePassword, updateProfile } from "@/app/actions/profile";
 import { AlertMessage } from "@/components/ui/alert-message";
 import { Button } from "@/components/ui/button";
-import { PasswordField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { INPUT, LABEL, PasswordField } from "@/components/ui/field";
 import { useAction } from "@/components/ui/use-action";
 import { PASSWORD_REQUIREMENTS } from "@/lib/password";
 import { ROLE_LABELS, type Viewer } from "@/lib/types";
@@ -18,23 +20,21 @@ const TABS = [
 export function ProfileView({ viewer }: { viewer: Viewer }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("profile");
   return (
-    <div className="mx-4 my-8 max-w-3xl font-poppins lg:mx-8">
-      <div className="overflow-hidden rounded-2xl border border-gray bg-white shadow-md">
-        <div className="flex border-b border-gray bg-white">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`flex-1 cursor-pointer select-none rounded-t-2xl py-3 text-center text-sm transition ${tab === item.id ? "border-b-4 border-accent bg-accent/10 font-semibold text-accent" : "text-secondary hover:text-primary"}`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        {tab === "profile" ? <ProfileForm viewer={viewer} /> : <PasswordForm />}
+    <>
+      <div className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+        {TABS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`-mb-px shrink-0 cursor-pointer border-b-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors select-none focus-visible:ring-inset ${tab === item.id ? "border-primary" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"}`}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
-    </div>
+      <Card className="w-full max-w-3xl p-4 sm:p-6">{tab === "profile" ? <ProfileForm viewer={viewer} /> : <PasswordForm />}</Card>
+    </>
   );
 }
 
@@ -63,46 +63,40 @@ function ProfileForm({ viewer }: { viewer: Viewer }) {
   }
 
   return (
-    <div className="p-8">
-      <div className="mb-2 flex items-center justify-end">
-        <button type="button" onClick={toggle} className="cursor-pointer text-sm font-medium text-accent transition hover:underline">
+    <form noValidate onSubmit={submit} className="flex flex-col gap-5">
+      <div className="flex min-h-9 items-center justify-between gap-3">
+        <h2 className="text-base font-semibold">Datos de la cuenta</h2>
+        <Button variant="ghost" size="sm" icon={editing ? X : Pencil} onClick={toggle}>
           {editing ? "Cancelar" : "Editar"}
-        </button>
+        </Button>
       </div>
-      <form noValidate onSubmit={submit} className="space-y-5 text-sm text-secondary">
-        {fields.map(({ name, label, type = "text" }) => (
-          <div key={name}>
-            <label htmlFor={`profile-${name}`} className="mb-1 block text-xs">
+      {fields.map(({ name, label, type = "text" }) =>
+        editing ? (
+          <div key={name} className="flex flex-col gap-2">
+            <label htmlFor={`profile-${name}`} className={LABEL}>
               {label}
             </label>
-            {editing ? (
-              <input
-                id={`profile-${name}`}
-                type={type}
-                value={form[name]}
-                onChange={(event) => setForm({ ...form, [name]: event.target.value })}
-                className="w-full rounded-lg border border-gray px-4 py-2 text-primary"
-              />
-            ) : (
-              <p className="w-full rounded-lg bg-accent-soft/60 px-4 py-2 font-medium text-primary">{viewer[name]}</p>
-            )}
-            <AlertMessage message={errors[name]} className="mt-1" />
+            <input id={`profile-${name}`} type={type} value={form[name]} onChange={(event) => setForm({ ...form, [name]: event.target.value })} className={INPUT} />
+            <AlertMessage message={errors[name]} />
           </div>
-        ))}
-        <div>
-          <p className="mb-1 text-xs">Rol asignado</p>
-          <p className="font-medium text-primary">{ROLE_LABELS[viewer.role]}</p>
-        </div>
-        <AlertMessage message={errors.form} />
-        {editing && (
-          <div className="flex justify-end pt-3">
-            <Button type="submit" loading={pending}>
-              Guardar cambios
-            </Button>
+        ) : (
+          <div key={name}>
+            <p className="text-muted-foreground">{label}</p>
+            <p className="font-medium break-words">{viewer[name]}</p>
           </div>
-        )}
-      </form>
-    </div>
+        ),
+      )}
+      <div>
+        <p className="text-muted-foreground">Rol asignado</p>
+        <p className="font-medium">{ROLE_LABELS[viewer.role]}</p>
+      </div>
+      <AlertMessage message={errors.form} />
+      {editing && (
+        <Button type="submit" loading={pending} className="sm:self-end">
+          Guardar cambios
+        </Button>
+      )}
+    </form>
   );
 }
 
@@ -115,8 +109,6 @@ function PasswordForm() {
     value: form[name],
     error: errors[name],
     onChange: (event: { target: { value: string } }) => setForm({ ...form, [name]: event.target.value }),
-    labelClassName: "mb-1 block text-sm font-medium text-secondary",
-    className: "w-full rounded-lg border border-gray px-4 py-2 pr-12 text-sm text-primary",
   });
 
   function submit(event: SubmitEvent) {
@@ -125,20 +117,18 @@ function PasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5 p-8">
-      <div>
-        <h2 className="mb-1 text-lg font-semibold text-primary">Cambiar contraseña</h2>
-        <AlertMessage type="info" message={PASSWORD_REQUIREMENTS} className="rounded-md bg-background p-3" />
+    <form onSubmit={submit} className="flex flex-col gap-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-base font-semibold">Cambiar contraseña</h2>
+        <p className="text-muted-foreground">{PASSWORD_REQUIREMENTS}</p>
       </div>
       <PasswordField label="Contraseña actual" autoComplete="current-password" {...bind("current")} />
       <PasswordField label="Nueva contraseña" autoComplete="new-password" {...bind("password")} />
       <PasswordField label="Confirmar nueva contraseña" autoComplete="new-password" {...bind("confirmation")} />
       <AlertMessage message={errors.form} />
-      <div className="flex justify-end pt-2">
-        <Button type="submit" loading={pending}>
-          Guardar contraseña
-        </Button>
-      </div>
+      <Button type="submit" loading={pending} className="sm:self-end">
+        Guardar contraseña
+      </Button>
     </form>
   );
 }

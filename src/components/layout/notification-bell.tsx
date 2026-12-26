@@ -1,17 +1,18 @@
 "use client";
 
+import { Bell, CircleCheck, CircleX, Trash2, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { deleteAllNotifications, deleteNotification, markNotificationsRead } from "@/app/actions/notifications";
-import { Icon } from "@/components/ui/icon";
+import { ToneIcon, type Tone } from "@/components/ui/tone-icon";
 import { useAction } from "@/components/ui/use-action";
 import type { NotificationItem } from "@/lib/types";
 
-const STYLES = {
-  info: { box: "bg-accent-soft border-accent", icon: "check_circle", color: "text-accent" },
-  warning: { box: "bg-warning-soft border-warning", icon: "warning", color: "text-warning" },
-  error: { box: "bg-error-soft border-error", icon: "error", color: "text-error" },
+const STYLES: Record<NotificationItem["type"], { icon: LucideIcon; tone: Tone }> = {
+  info: { icon: CircleCheck, tone: "azul" },
+  warning: { icon: TriangleAlert, tone: "naranja" },
+  error: { icon: CircleX, tone: "rosa" },
 };
 
 export function NotificationBell({ initial }: { initial: NotificationItem[] }) {
@@ -54,11 +55,12 @@ export function NotificationBell({ initial }: { initial: NotificationItem[] }) {
         type="button"
         data-notifications
         onClick={() => setOpen(!open)}
-        className="relative flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border border-gray bg-white text-primary shadow-md transition-all hover:text-accent"
+        className="relative flex size-11 cursor-pointer items-center justify-center rounded-full bg-accent text-accent-foreground transition-colors hover:bg-accent/70 sm:size-9"
       >
-        <Icon name="notifications" className="text-2xl" />
+        <Bell className="size-[18px]" />
+        <span className="sr-only">Abrir notificaciones</span>
         {unread > 0 && (
-          <span data-unread className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-error text-[11px] font-bold text-white">
+          <span data-unread className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-signal px-1 text-[10px] leading-none font-semibold text-white tabular-nums ring-2 ring-background">
             {unread}
           </span>
         )}
@@ -67,44 +69,54 @@ export function NotificationBell({ initial }: { initial: NotificationItem[] }) {
         <div
           onMouseEnter={markRead}
           onScrollCapture={markRead}
-          className="absolute -right-28 z-50 mt-4 flex max-h-96 w-[320px] flex-col rounded-xl border border-gray bg-white shadow-xl sm:right-0"
+          className="fixed inset-x-4 top-18 z-50 flex max-h-[min(32rem,75svh)] animate-fade flex-col rounded-xl bg-popover shadow-overlay sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96"
         >
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray px-4 py-3 font-semibold text-primary">
-            <span>Notificaciones</span>
-            {items.length > 1 && (
+          <p className="shrink-0 px-4 pt-3 pb-2 text-base font-semibold">Notificaciones</p>
+          {items.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 px-6 pt-4 pb-8 text-center">
+              <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                <Bell className="size-5" />
+              </span>
+              <p className="text-sm text-muted-foreground">No hay notificaciones.</p>
+            </div>
+          ) : (
+            <ul className="scrollbar-soft flex flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2">
+              {items.map((item) => {
+                const { icon, tone } = STYLES[item.type];
+                const support = item.read ? "text-muted-foreground" : "text-tone-ink";
+                return (
+                  <li key={item.id} data-tone={tone} className={`group relative flex gap-3 rounded-lg py-2.5 pr-11 pl-2 transition-colors ${item.read ? "hover:bg-muted" : "bg-tone/50 hover:bg-tone"}`}>
+                    <ToneIcon icon={icon} tone={tone} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm leading-snug font-semibold">{item.title}</p>
+                      <p className="mt-0.5 text-sm leading-snug break-words">{item.content}</p>
+                      <p className={`mt-0.5 text-xs ${support}`}>{item.createdAt}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => run(() => deleteNotification(item.id), { onSuccess: update })}
+                      className="absolute top-2 right-2 flex size-6 cursor-pointer items-center justify-center rounded-full bg-popover text-muted-foreground shadow-soft transition-colors after:absolute after:-inset-2 hover:text-destructive"
+                    >
+                      <X className="size-3" />
+                      <span className="sr-only">Eliminar</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {items.length > 1 && (
+            <div className="flex shrink-0 justify-end border-t px-2 py-1.5">
               <button
                 type="button"
                 onClick={() => run(deleteAllNotifications, { onSuccess: update })}
-                className="cursor-pointer text-xs font-medium text-secondary transition-colors hover:text-error"
+                className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive sm:h-7"
               >
+                <Trash2 className="size-3.5" />
                 Eliminar todas
               </button>
-            )}
-          </div>
-          <ul className="flex-1 space-y-2 overflow-y-auto px-2 py-2">
-            {items.map((item) => {
-              const style = STYLES[item.type];
-              return (
-                <li
-                  key={item.id}
-                  className={`relative rounded-xl border-l-4 p-4 shadow-md transition duration-200 hover:-translate-y-1 hover:shadow-lg ${style.box} ${item.read ? "opacity-50" : ""}`}
-                >
-                  <button type="button" onClick={() => run(() => deleteNotification(item.id), { onSuccess: update })} className="absolute right-2 top-2 cursor-pointer text-secondary hover:text-primary">
-                    <Icon name="close" className="text-sm!" />
-                  </button>
-                  <div className="pr-4">
-                    <div className="flex items-start gap-1">
-                      <Icon name={style.icon} className={`text-base! leading-none ${style.color}`} />
-                      <div className="text-sm font-semibold leading-tight">{item.title}</div>
-                    </div>
-                    <p className="mt-1 break-words text-xs text-secondary">{item.content}</p>
-                    <span className="text-xs text-gray-400">{item.createdAt}</span>
-                  </div>
-                </li>
-              );
-            })}
-            {items.length === 0 && <li className="rounded-xl bg-background px-4 py-6 text-center text-sm text-secondary">No hay notificaciones.</li>}
-          </ul>
+            </div>
+          )}
         </div>
       )}
     </div>

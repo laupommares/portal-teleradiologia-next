@@ -1,201 +1,161 @@
 @import 'tailwindcss';
 
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
-body {
-  background-color: var(--color-background);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-signal: var(--signal);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+
+  --color-tone: var(--tone);
+  --color-tone-border: var(--tone-border);
+  --color-tone-ink: var(--tone-ink);
+  --color-tone-solid: var(--tone-solid);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+
+  --shadow-float: var(--float);
+  --shadow-soft: var(--soft);
+  --shadow-overlay: var(--overlay);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+
+  --animate-fade: fade 0.15s ease-out;
+  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-pop: pop 0.2s ease-out;
 }
 
-:focus-visible {
-  outline: none;
+/* `--primary`, `--primary-hover` y `--sidebar` los reemplaza la marca (src/config/brand.ts). */
+:root {
+  --background: #F6F7F9;
+  --foreground: #101A34;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --primary: #101A34;
+  --primary-hover: #40485D;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EEF0F4;
+  --muted: #F1F2F6;
+  --muted-foreground: #5A5F75;
+  --accent: #EEF1FF;
+  --accent-foreground: #2B4EFF;
+  --border: #ECEEF3;
+  --input: #C6CAD6;
+  --ring: #2B4EFF;
+  --signal: #E8590C;
+  --sidebar: #101A34;
+  --sidebar-foreground: #FFFFFF;
+
+  --success: #14584B;
+  --warning: #8A5A00;
+  --destructive: #A32C1E;
+
+  --float:
+    0 1px 2px color-mix(in srgb, var(--foreground) 7%, transparent),
+    0 10px 18px -8px color-mix(in srgb, var(--foreground) 11%, transparent),
+    0 28px 44px -24px color-mix(in srgb, var(--foreground) 22%, transparent);
+  --soft:
+    0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent),
+    0 4px 10px -4px color-mix(in srgb, var(--foreground) 14%, transparent);
+  --overlay:
+    0 0 12px color-mix(in srgb, var(--foreground) 10%, transparent),
+    0 2px 4px color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 16px 32px -12px color-mix(in srgb, var(--foreground) 20%, transparent),
+    0 48px 80px -24px color-mix(in srgb, var(--foreground) 38%, transparent);
+
+  --tone: var(--muted);
+  --tone-border: var(--input);
+  --tone-ink: var(--muted-foreground);
+  --tone-solid: var(--muted-foreground);
 }
 
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+/* Tonos de estado: se eligen con `data-tone` y van siempre junto a una palabra. */
+[data-tone="azul"] { --tone: #DFF1FC; --tone-border: #A9D5F0; --tone-ink: #12466B; --tone-solid: #2F8FCB; }
+[data-tone="verde"] { --tone: #E1F5EA; --tone-border: #A6DBBE; --tone-ink: #14523A; --tone-solid: #2B9565; }
+[data-tone="rosa"] { --tone: #FDE8EF; --tone-border: #F2BACD; --tone-ink: #86244A; --tone-solid: #C9457A; }
+[data-tone="amarillo"] { --tone: #FEF6DC; --tone-border: #EBD48A; --tone-ink: #654700; --tone-solid: #B98A0A; }
+[data-tone="naranja"] { --tone: #FFEBDD; --tone-border: #F6BE97; --tone-ink: #8A3A0A; --tone-solid: #D9691F; }
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply font-sans;
+    color-scheme: light;
+    accent-color: var(--primary);
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-3 ring-ring/50;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *:not(.animate-spin), ::before, ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-.modal-focus:focus-visible,
-.modal-focus :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.focus-on-dark:focus-visible {
-  outline: 2px solid var(--color-white);
-  outline-offset: 2px;
-}
-
-.modal-panel:focus-visible {
-  outline: none;
-}
-
-@theme {
-  --color-gray: #E5E7EB;
-  --color-gray-hover: #D1D5DB;
-  --color-gray-soft: #E5E7EB;
-
-  --color-error: #C53030;
-  --color-error-hover: #7B1E1E;
-  --color-error-soft: rgba(154, 44, 44, 0.15);
-
-  --color-status-pink: #E85B6D;
-  --color-status-pink-hover: #D94458;
-
-  --color-warning: #E0A738;
-  --color-warning-hover: #D79730;
-  --color-warning-soft: rgba(224, 167, 56, 0.15);
-
-  --color-success: #439E64;
-  --color-success-hover: #367E50;
-  --color-success-soft: rgba(67, 158, 100, 0.15);
-
-  --color-accent: #04798B;
-  --color-hover: #035C6D;
-  --color-accent-soft: color-mix(in srgb, var(--color-accent) 15%, transparent);
-
-  --color-background: #F4F8FA;
-  --color-primary: #333333;
-  --color-secondary: #6D6D6D;
-  --color-white: #FFFFFF;
-
-  --font-poppins: "Poppins", sans-serif;
-  --font-sans: "Inter", sans-serif;
-
-  --spacing-control-sm: 2rem;
-  --spacing-control: 2.5rem;
-  --spacing-control-lg: 2.75rem;
-
-  --radius-control-sm: 0.375rem;
-  --radius-control: 0.5rem;
-}
-
-.scroll-area {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-gray-hover) transparent;
-}
-
-.scroll-area::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
-
-.scroll-area::-webkit-scrollbar-track {
-  background-color: transparent;
-}
-
-.scroll-area::-webkit-scrollbar-track:vertical {
-  border-left: 1px solid var(--color-gray);
-}
-
-.scroll-area::-webkit-scrollbar-track:horizontal {
-  border-top: 1px solid var(--color-gray);
-}
-
-.scroll-area::-webkit-scrollbar-thumb {
-  background-color: var(--color-gray-hover);
-  background-clip: content-box;
-  border: 3px solid transparent;
-  border-radius: 9999px;
-}
-
-.scroll-area::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-secondary);
-}
-
-.tooltip {
-    @apply absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-[99] whitespace-nowrap;
-}
-.tooltip-sidebar {
-    @apply absolute left-16 top-3  px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 whitespace-nowrap;
-}
-
-.custom-radio {
-  @apply appearance-none w-4 h-4 border border-accent rounded-full relative bg-white cursor-pointer;
-}
-
-.custom-radio:checked {
-  @apply bg-accent border-transparent;
-}
-
-.custom-radio:checked::before {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 8px;
-  height: 8px;
-  background-color: white;
-  border-radius: 9999px;
-}
-
-.custom-radio:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-
-.custom-checkbox {
-  @apply appearance-none w-4 h-4 border border-gray rounded-sm relative bg-white cursor-pointer;
-}
-
-.custom-checkbox:checked {
-  @apply bg-accent border-transparent;
-}
-
-.custom-checkbox:indeterminate {
-  @apply bg-accent border-transparent;
-}
-
-.custom-checkbox:indeterminate::after {
-  content: '';
-  position: absolute;
-  top: 6px;
-  left: 3px;
-  width: 8px;
-  height: 2px;
-  border-radius: 1px;
-  background-color: white;
-}
-
-.custom-checkbox:checked::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  left: 5px;
-  width: 5px;
-  height: 10px;
-  border: solid white;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.custom-checkbox:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-
-.material-icons {
-  user-select: none;
-}
-
-@keyframes toast-in {
-  from { opacity: 0; transform: translateX(1.5rem); }
-}
-
-@keyframes fade-in {
+@keyframes fade {
   from { opacity: 0; }
 }
 
-.toast-enter { animation: toast-in 200ms ease-out; }
-.fade-enter { animation: fade-in 150ms ease-out; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
 
-.login-panel {
-  background-color: var(--color-hover);
-  background-image: radial-gradient(rgb(255 255 255 / 0.12) 1.6px, transparent 1.6px);
-  background-size: 28px 28px;
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.95); }
+}
+
+@utility scrollbar-soft {
+  &::-webkit-scrollbar { width: 10px; height: 10px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--scrollbar, var(--muted-foreground)) 40%, transparent);
+    background-clip: content-box;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--scrollbar, var(--muted-foreground)) 70%, transparent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--scrollbar, var(--muted-foreground)) 40%, transparent) transparent;
+  }
+}
+
+/* Aparece al pasar o enfocar el elemento `group` que lo contiene. */
+@utility tooltip {
+  @apply pointer-events-none absolute z-50 rounded-lg bg-popover px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-foreground opacity-0 shadow-overlay transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100;
 }
 
 trix-editor {
@@ -204,12 +164,49 @@ trix-editor {
 
 trix-editor ul { list-style: disc; padding-left: 1.5rem; }
 trix-editor ol { list-style: decimal; padding-left: 1.5rem; }
-trix-editor a { color: var(--color-accent); text-decoration: underline; }
+trix-editor a { color: var(--accent-foreground); text-decoration: underline; }
 trix-editor h1 { font-size: 1.25rem; font-weight: 600; }
 
-trix-editor:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+/* Más específicos que trix.css, que puede cargarse después. */
+.rich-editor trix-editor {
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  padding: 0.75rem 0.875rem;
+}
+
+.rich-editor trix-editor:focus-visible {
+  border-color: var(--ring);
+}
+
+.rich-editor trix-toolbar .trix-button-group {
+  gap: 2px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+  padding: 3px;
+}
+
+.rich-editor trix-toolbar .trix-button-group .trix-button {
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+}
+
+.rich-editor trix-toolbar .trix-button--icon { height: 1.9em; }
+.rich-editor trix-toolbar .trix-button:hover:not(:disabled) { background: var(--border); }
+.rich-editor trix-toolbar .trix-button.trix-active { background: var(--card); box-shadow: var(--soft); }
+.rich-editor trix-toolbar .trix-button:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); }
+
+.rich-editor trix-toolbar .trix-dialog {
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--popover);
+  box-shadow: var(--overlay);
+}
+
+.rich-editor trix-toolbar .trix-input--dialog {
+  border-color: var(--input);
+  border-radius: var(--radius-lg);
 }
 
 /* Formatos que el saneador descarta al guardar: no se ofrecen. */

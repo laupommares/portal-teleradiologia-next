@@ -1,49 +1,30 @@
+import { Loader2, type LucideIcon } from "lucide-react";
 import type { ButtonHTMLAttributes, Ref } from "react";
 
-import { Icon, Spinner } from "./icon";
-
 const VARIANTS = {
-  solid: {
-    accent: "bg-accent text-white hover:bg-hover disabled:hover:bg-accent",
-    error: "bg-error text-white hover:bg-error-hover disabled:hover:bg-error",
-    gray: "bg-gray-soft text-primary hover:bg-gray-hover",
-  },
-  soft: {
-    accent: "border border-gray-200 bg-white text-accent hover:bg-accent-soft hover:border-accent disabled:hover:bg-white disabled:hover:border-gray-200",
-    error: "border border-gray-200 bg-white text-error hover:bg-error-soft hover:border-error disabled:hover:bg-white disabled:hover:border-gray-200",
-    gray: "border border-gray-200 bg-white text-secondary hover:text-primary",
-  },
-  bare: {
-    accent: "text-accent hover:text-hover disabled:hover:text-accent",
-    error: "text-error hover:text-error-hover disabled:hover:text-error",
-    gray: "text-secondary hover:text-primary",
-  },
-};
-const SIZES = {
-  auto: "rounded-control",
-  sm: "h-control-sm w-control-sm rounded-control-sm",
-  md: "h-control w-control rounded-control",
+  ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
+  outline: "border border-border bg-background hover:bg-muted",
+  destructive: "text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
 };
 
 type Props = {
-  icon: string;
-  label?: string;
-  color?: "accent" | "error" | "gray";
-  size?: keyof typeof SIZES;
+  icon: LucideIcon;
+  label: string;
   variant?: keyof typeof VARIANTS;
   loading?: boolean;
+  /** Sin globo de ayuda: el nombre queda solo para lectores de pantalla. */
+  quiet?: boolean;
   href?: string;
   newTab?: boolean;
   ref?: Ref<HTMLButtonElement>;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
 
-export function IconButton({ icon, label, color = "accent", size = "md", variant = "soft", loading = false, href, newTab, disabled, ref, ...rest }: Props) {
-  const iconSize = size === "sm" ? "text-[20px]!" : "text-[24px]!";
-  const classes = `group relative inline-flex items-center justify-center transition-colors duration-200 cursor-pointer disabled:cursor-default disabled:opacity-50 ${SIZES[size]} ${VARIANTS[variant][color]}`;
+export function IconButton({ icon: Icon, label, variant = "ghost", loading = false, quiet = false, href, newTab, disabled, ref, ...rest }: Props) {
+  const classes = `group relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:pointer-events-none disabled:opacity-50 sm:size-9 ${VARIANTS[variant]}`;
   const content = (
     <>
-      {loading ? <Spinner className={iconSize} /> : <Icon name={icon} className={iconSize} />}
-      {label && !disabled && <span className="tooltip z-[9999] font-normal">{label}</span>}
+      {loading ? <Loader2 className="size-4 animate-spin" /> : <Icon className="size-4" />}
+      <span className={quiet || disabled ? "sr-only" : "tooltip bottom-full left-1/2 mb-1.5 -translate-x-1/2"}>{label}</span>
     </>
   );
 

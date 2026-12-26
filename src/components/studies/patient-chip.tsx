@@ -1,9 +1,9 @@
-import { Icon } from "@/components/ui/icon";
+import { UserRound } from "lucide-react";
 
 export function PatientChip({ name }: { name: string }) {
   return (
-    <div className="mb-4 mt-1 inline-flex items-center gap-2 rounded-full bg-accent/10 px-3 py-1 text-sm text-primary">
-      <Icon name="person" className="text-base" />
+    <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-foreground">
+      <UserRound className="size-3.5" />
       <span>{name}</span>
     </div>
   );
