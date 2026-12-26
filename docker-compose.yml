@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: solo-local
+      POSTGRES_DB: portal
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+  orthanc:
+    image: orthancteam/orthanc
+    environment:
+      ORTHANC__REGISTERED_USERS: '{"dev":"solo-local"}'
+    ports: ["127.0.0.1:8042:8042"]
+    volumes: ["orthanc:/var/lib/orthanc/db"]
+volumes:
+  db:
+  orthanc:
